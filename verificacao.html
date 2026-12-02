@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Verificação</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+</head>
+<body>
+
+<div class="topo">
+  <div class="logo" data-nome-app>…</div>
+  <button type="button" id="bSair">Sair</button>
+</div>
+
+<main class="estreito">
+
+  <div class="cartao" id="carregando"><p class="suave">Carregando…</p></div>
+
+  <!-- Conta bloqueada -->
+  <div class="cartao oculto" id="telaBloqueada">
+    <h1>Conta indisponível</h1>
+    <p id="txtBloqueada"></p>
+  </div>
+
+  <!-- Em análise -->
+  <div class="cartao oculto" id="telaAnalise">
+    <h1>Recebemos suas fotos ✓</h1>
+    <p>Agora a administração vai conferir a selfie e o documento. Normalmente leva até <b>24 horas</b>.</p>
+    <p class="suave">Assim que for aprovado, é só entrar de novo para acessar a comunidade. As fotos do documento são apagadas depois da análise.</p>
+  </div>
+
+  <!-- Pendente: fazer verificação -->
+  <div class="oculto" id="telaVerificar">
+    <div class="cartao">
+      <h1>Verificação do perfil</h1>
+      <p>Aqui todo mundo é real e maior de idade. Para liberar o seu perfil <b id="txtApelido"></b>, precisamos de uma selfie com código e do documento.</p>
+      <div class="msg" id="mRecusa"></div>
+    </div>
+
+    <div class="cartao" id="passoCodigo">
+      <h2>1. Gere seu código</h2>
+      <p class="suave">Escreva o código à mão num papel. Ele vale só para esta verificação.</p>
+      <button class="btn" id="bCodigo" type="button">Gerar meu código</button>
+      <div class="msg" id="mCodigo"></div>
+    </div>
+
+    <div class="cartao oculto" id="passoFotos">
+      <h2>2. Tire as fotos</h2>
+      <div class="codigo" id="txtCodigo">------</div>
+      <ol class="passos" id="instrucoes"></ol>
+
+      <div class="foto-slot">
+        <label for="fSelfie" id="lSelfie">Selfie segurando o papel com o código</label>
+        <input id="fSelfie" type="file" accept="image/*" capture="user">
+        <img id="pSelfie" class="oculto" alt="">
+      </div>
+      <div class="foto-slot">
+        <label for="fDoc1" id="lDoc1">Documento com foto (RG, CNH ou passaporte)</label>
+        <input id="fDoc1" type="file" accept="image/*">
+        <img id="pDoc1" class="oculto" alt="">
+      </div>
+      <div class="foto-slot oculto" id="slotDoc2">
+        <label for="fDoc2" id="lDoc2">Documento com foto da 2ª pessoa</label>
+        <input id="fDoc2" type="file" accept="image/*">
+        <img id="pDoc2" class="oculto" alt="">
+      </div>
+
+      <p class="suave">🔒 As fotos vão para uma pasta privada. Só a administração vê, nenhum membro. O documento é apagado depois da análise.</p>
+      <button class="btn" id="bEnviar" type="button">Enviar para análise</button>
+      <div class="msg" id="mEnviar"></div>
+    </div>
+  </div>
+
+  <p class="suave" style="text-align:center;margin-top:18px">Dúvida ou problema na verificação? <a href="suporte.html">Falar com a Administração</a></p>
+</main>
+
+<footer><a href="regras.html">Regras e privacidade</a> · verificacao.html v1.7</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="verificacao.js?v=1.1"></script>
+</body>
+</html>

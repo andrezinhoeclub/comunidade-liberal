@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0a09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<meta name="apple-mobile-web-app-title" content="Comunidade">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Entrar · Comunidade Liberal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+<style>
+  /* Tela de entrar — mesmo padrão visual do sistema */
+  body{padding:0 12px 40px;display:flex;flex-direction:column;align-items:center;
+       background:radial-gradient(90% 420px at 50% 0%,#2a1f12 0%,var(--fundo) 100%) no-repeat,var(--fundo)}
+  .marca{text-align:center;padding:30px 0 22px}
+  .marca img{height:118px;width:auto;display:block;margin:0 auto 12px}
+  .marca .lockup{display:flex;flex-direction:column;align-items:center;line-height:1}
+  .marca h1{font:600 1.9rem/1 var(--titulo);letter-spacing:.2em;margin:0 -.2em 0 0;text-transform:uppercase;color:#f3ece0}
+  .marca .lockup i{font:400 2.9rem/.8 var(--assinatura);font-style:normal;color:var(--marca);margin-top:-4px}
+  .marca p{margin:12px 0 0;font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--suave)}
+  .caixa{width:100%;max-width:440px;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(16,24,40,.12)}
+  .caixa .abas{display:grid;grid-template-columns:1fr 1fr;margin:0 0 16px;overflow:hidden}
+  .caixa .abas button{border:0;border-bottom:3px solid transparent;background:none;color:var(--azul);font:600 .95rem Inter,sans-serif;padding:12px;cursor:pointer}
+  .caixa .abas button.ativa{color:var(--texto);border-bottom-color:var(--marca)}
+  .caixa label{display:block;font-size:.84rem;color:var(--suave);margin:12px 0 6px}
+  .caixa input:not([type=checkbox]),.caixa select{width:100%;background:var(--cartao);border:1px solid var(--linha);color:var(--texto);border-radius:8px;padding:12px;font:.98rem Inter,sans-serif;outline:none}
+  .caixa input:focus,.caixa select:focus{border-color:var(--marca)}
+  .caixa .btn{margin-top:16px}
+  .linha2{display:grid;grid-template-columns:1fr 90px;gap:10px}
+  .tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tipo{border:1px solid var(--linha);background:var(--cartao2);border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer;user-select:none}
+  .tipo .ic{font-size:1.5rem;display:block;margin-bottom:2px}
+  .tipo b{font-size:.85rem}
+  .tipo.sel{border-color:var(--marca);background:var(--marca-suave)}
+  .marcas{display:flex;gap:8px;flex-wrap:wrap}
+  .aceite{display:flex!important;gap:10px;align-items:flex-start;line-height:1.45}
+  .aceite input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:var(--marca)}
+  .link{display:block;width:100%;text-align:center;margin-top:14px;color:var(--azul);font:.88rem Inter,sans-serif;background:none;border:0;cursor:pointer;text-decoration:underline}
+  .dica{font-size:.78rem;color:var(--suave);margin-top:5px}
+  .dica.ok{color:var(--ok)} .dica.ruim{color:var(--erro)}
+  .selo-seg{text-align:center;margin-top:16px;color:var(--suave);font-size:.78rem}
+  .caixa input:not([type=checkbox]),.caixa select{font-size:16px}
+  .marca{padding-top:calc(34px + env(safe-area-inset-top))}
+  @media (max-width:520px){
+    body{padding:0 0 30px}
+    .caixa{border:0;border-radius:18px 18px 0 0;box-shadow:none;max-width:none;padding:18px 16px;min-height:calc(100vh - 150px)}
+    .marca{padding-bottom:18px}
+  }
+</style>
+</head>
+<body>
+
+<div class="marca">
+  <img src="logo-ouro.png" alt="">
+  <div class="lockup"><h1 id="nomeApp">Comunidade</h1><i>Liberal</i></div>
+  <p>Perfis verificados · somente +18</p>
+</div>
+
+<div class="caixa">
+
+  <div class="abas" id="abas">
+    <button type="button" data-aba="entrar" class="ativa">Entrar</button>
+    <button type="button" data-aba="cadastro">Criar conta</button>
+  </div>
+
+  <!-- ============ ENTRAR ============ -->
+  <form id="fEntrar" autocomplete="on" novalidate>
+    <label for="eEmail">E-mail</label>
+    <input id="eEmail" type="email" autocomplete="username" required>
+    <label for="eSenha">Senha</label>
+    <input id="eSenha" type="password" autocomplete="current-password" required>
+    <button class="btn" id="bEntrar" type="submit">Entrar</button>
+    <button class="link" type="button" id="bEsqueci">Esqueci minha senha</button>
+    <div class="msg" id="mEntrar"></div>
+  </form>
+
+  <!-- ============ CADASTRO ============ -->
+  <form id="fCadastro" class="oculto" autocomplete="off" novalidate>
+    <label>Vocês são</label>
+    <div class="tipos" id="tipos">
+      <div class="tipo" data-tipo="casal"><span class="ic">💑</span><b>Casal</b></div>
+      <div class="tipo" data-tipo="solteira"><span class="ic">👩</span><b>Solteira</b></div>
+      <div class="tipo" data-tipo="solteiro"><span class="ic">👨</span><b>Solteiro</b></div>
+    </div>
+
+    <div id="blocoCasal" class="oculto">
+      <label for="cComp">Formação do casal</label>
+      <select id="cComp">
+        <option value="M-F">Ele e Ela</option>
+        <option value="F-F">Ela e Ela</option>
+        <option value="M-M">Ele e Ele</option>
+      </select>
+    </div>
+
+    <div id="blocoDados" class="oculto">
+      <label for="cNasc1" id="lNasc1">Data de nascimento</label>
+      <input id="cNasc1" type="date">
+      <div class="dica" id="dNasc1"></div>
+      <div id="blocoNasc2" class="oculto">
+        <label for="cNasc2" id="lNasc2">Data de nascimento</label>
+        <input id="cNasc2" type="date">
+        <div class="dica" id="dNasc2"></div>
+      </div>
+      <div class="dica">Nunca aparece no perfil. Os outros membros só veem a idade.</div>
+
+      <label for="cApelido">Apelido (como vão te ver)</label>
+      <input id="cApelido" maxlength="24" autocomplete="off" spellcheck="false">
+      <div class="dica" id="dApelido">3 a 24 caracteres: letras (pode acento), números, espaço, ponto ou _. Ex.: "Casal Ménage". Não use seu nome verdadeiro.</div>
+
+      <div class="linha2">
+        <div><label for="cCidade">Cidade</label><input id="cCidade" maxlength="60"></div>
+        <div><label for="cUf">UF</label><select id="cUf"></select></div>
+      </div>
+
+      <label>Procuram</label>
+      <div class="marcas" id="procura">
+        <div class="chip" data-v="casal">Casais</div>
+        <div class="chip" data-v="solteira">Solteiras</div>
+        <div class="chip" data-v="solteiro">Solteiros</div>
+      </div>
+
+      <label for="cEmail">E-mail (não aparece para ninguém)</label>
+      <input id="cEmail" type="email" autocomplete="email">
+      <label for="cSenha">Senha</label>
+      <input id="cSenha" type="password" autocomplete="new-password">
+      <div class="dica" id="dSenha">Mínimo 10 caracteres, com letras e números.</div>
+      <label for="cSenha2">Repita a senha</label>
+      <input id="cSenha2" type="password" autocomplete="new-password">
+      <div class="dica" id="dSenha2"></div>
+
+      <label class="aceite"><input type="checkbox" id="a18">
+        <span id="t18">Declaro que tenho 18 anos ou mais e vou comprovar com documento na verificação.</span></label>
+      <label class="aceite"><input type="checkbox" id="aRegras">
+        <span>Li e aceito as <a href="regras.html" target="_blank" rel="noopener">Regras, Termos de Uso e Política de Privacidade</a>.</span></label>
+      <label class="aceite"><input type="checkbox" id="aDados">
+        <span>Autorizo o uso dos meus dados, inclusive dados sensíveis sobre vida sexual e fotos, só para funcionar a comunidade, como explicado na Política de Privacidade (LGPD, art. 11). Posso apagar minha conta quando quiser.</span></label>
+
+      <button class="btn" id="bCadastrar" type="submit">Criar conta</button>
+    </div>
+    <div class="msg" id="mCadastro"></div>
+  </form>
+
+  <!-- ============ NOVA SENHA (link do e-mail) ============ -->
+  <form id="fNovaSenha" class="oculto" novalidate>
+    <label for="nSenha">Nova senha</label>
+    <input id="nSenha" type="password" autocomplete="new-password">
+    <label for="nSenha2">Repita a nova senha</label>
+    <input id="nSenha2" type="password" autocomplete="new-password">
+    <div class="dica" id="dNSenha2"></div>
+    <div class="dica">Mínimo 10 caracteres, com letras e números.</div>
+    <button class="btn" id="bNovaSenha" type="submit">Salvar nova senha</button>
+    <div class="msg" id="mNovaSenha"></div>
+  </form>
+
+  <!-- ============ LINK DO E-MAIL (convite, confirmação, nova senha) ============ -->
+  <div id="fLink" class="oculto">
+    <h2 id="lTitulo" style="margin:4px 0 8px;font-size:1.25rem"></h2>
+    <p id="lTexto" style="margin:0 0 6px"></p>
+    <button class="btn" id="bLink" type="button">Continuar</button>
+    <div id="lReenviar" class="oculto">
+      <label for="lEmail">Seu e-mail</label>
+      <input id="lEmail" type="email" autocomplete="email" inputmode="email">
+      <button class="btn" id="bReenviar" type="button">Receber um novo link</button>
+    </div>
+    <div class="msg" id="mLink"></div>
+  </div>
+
+  <div class="selo-seg">🔒 Perfis verificados · fotos protegidas · dados criptografados</div>
+  <a class="link" href="instalar.html" style="text-decoration:none;color:var(--marca)">📲 Instalar o app no celular</a>
+</div>
+
+<footer>
+  <a href="regras.html">Regras e privacidade</a> · entrar.html v3.4
+</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="pwa.js?v=1.0"></script>
+<script src="entrar.js?v=1.9"></script>
+</body>
+</html>

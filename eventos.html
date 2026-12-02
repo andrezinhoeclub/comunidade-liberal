@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://*.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.googleapis.com https://*.gstatic.com https://*.google.com; connect-src https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.gstatic.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Eventos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+<style>
+  .ev-ir{margin-top:8px;border:1px solid var(--marca);background:var(--marca-suave);color:var(--marca);border-radius:999px;padding:6px 14px;font:600 .82rem Inter,sans-serif;cursor:pointer}
+  .ev-ir:disabled{opacity:.5}
+  .ev-aviso{margin:10px 0;padding:14px;background:var(--cartao);color:var(--suave);font-size:.82rem;line-height:1.5;text-align:center}
+  .ev-aviso b{color:var(--marca)}
+  .ev-lugar{display:flex;gap:12px;align-items:center;margin:4px 0;padding:8px;border:1px solid var(--linha);border-radius:12px;background:var(--cartao2);color:var(--texto);text-decoration:none}
+  .ev-lugar .th{width:58px;height:58px;border-radius:8px;overflow:hidden;flex:0 0 58px;background:var(--fundo);display:grid;place-items:center}
+  .ev-lugar .th img{width:100%;height:100%;object-fit:cover}
+  .ev-lugar .th img.sem{width:50%;height:auto;object-fit:contain;opacity:.6}
+  .ev-lugar .tx b{display:block;font-size:1rem}
+  .ev-lugar .tx small{color:var(--marca);font-size:.8rem}
+  .ev-confiavel{background:rgba(81,179,106,.16);color:#8fdca2;text-align:center;font-size:.82rem;font-weight:600;padding:8px;margin-bottom:2px}
+  :root[data-tema="claro"] .ev-confiavel{color:#2b8a3e}
+  .ev-selo.eu{background:var(--ouro-foil);color:#1b1408}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="cartao" id="carregando"><p class="suave">Carregando…</p></div>
+
+  <!-- ===================== LISTA ===================== -->
+  <div class="oculto" id="telaLista">
+    <a class="ev-atalho" href="eventos.html?aba=agenda" id="atalhoAgenda">📅 Minha Agenda</a>
+    <a class="ev-atalho" href="lugares.html">📍 Lugares para Avaliar</a>
+    <a class="ev-atalho" href="#" id="atalhoCriar">➕ Criar evento, agenda ou viagem</a>
+    <div class="ev-tipos oculto" id="escolherTipo">
+      <a href="eventos.html?criar=evento"><b>🎉 Evento</b><span>Festa, encontro, show. Os membros confirmam presença.</span></a>
+      <a href="eventos.html?criar=agenda"><b>📍 Agenda</b><span>Avise onde e quando vocês vão estar.</span></a>
+      <a href="eventos.html?criar=viagem"><b>✈️ Viagem</b><span>Destino, data de ida e de volta.</span></a>
+    </div>
+
+    <div class="ev-cab">
+      <b id="tituloLista">📅 Agenda</b>
+      <select id="filtroUf" aria-label="Estado"><option value="">Todos os estados</option></select>
+    </div>
+    <div class="abas" id="abas" style="grid-template-columns:repeat(4,1fr)">
+      <button type="button" data-aba="proximos" class="sel">Próximos</button>
+      <button type="button" data-aba="agenda">Agenda</button>
+      <button type="button" data-aba="meus">Criados</button>
+      <button type="button" data-aba="anteriores">Anteriores</button>
+    </div>
+    <div id="destaque"></div>
+    <div class="titulo-secao oculto" id="tituloProximos" style="text-align:center">Próximos eventos</div>
+    <div id="lista"></div>
+    <div class="cartao oculto" id="vazio"><p class="suave" style="margin:0" id="txtVazio"></p></div>
+    <div class="ev-aviso"><b>ATENÇÃO!</b> As informações dos eventos são de responsabilidade dos organizadores. Se tiver problema com algum evento, denuncie à administração com todos os detalhes para apurarmos.</div>
+  </div>
+
+  <!-- ===================== CRIAR / EDITAR ===================== -->
+  <div class="oculto" id="telaForm">
+    <div class="cartao" style="padding:10px 14px"><a href="eventos.html" class="lnk-voltar">← voltar</a></div>
+    <div class="titulo-secao" id="fTitulo" style="text-align:center">Evento</div>
+    <div class="cartao">
+      <p class="suave" id="fAjuda" style="margin-top:0"></p>
+      <label class="campo" for="fNome">Nome do evento *</label>
+      <input type="text" id="fNome" maxlength="120">
+      <label class="campo" for="fChamada">Chamada do evento</label>
+      <input type="text" id="fChamada" maxlength="120" placeholder="Uma frase curta (ex.: Vista a tentação)">
+      <label class="campo" for="fDescricao">Descrição do evento</label>
+      <textarea id="fDescricao" maxlength="4000"></textarea>
+
+      <label class="campo" id="lLocal">Local do evento *</label>
+      <input type="search" id="fLugarBusca" maxlength="120" placeholder="Digite o nome do local para procurar…" autocomplete="off">
+      <div class="lista-pessoas" id="fSugestoes" style="margin-top:6px"></div>
+      <div id="fLugarNovo">
+        <input type="text" id="fLocal" maxlength="120" placeholder="Nome do local" style="margin-top:6px">
+        <input type="text" id="fEndereco" maxlength="200" placeholder="Endereço (rua, número, bairro)" style="margin-top:6px">
+        <div class="filtros" style="margin-top:6px">
+          <input type="text" id="fCidade" maxlength="60" placeholder="Cidade">
+          <select id="fUf"></select>
+        </div>
+      </div>
+
+      <div class="filtros">
+        <div><label class="campo" for="fData" id="lData">Data de início *</label><input type="date" id="fData"></div>
+        <div id="blocoHora"><label class="campo" for="fHora">Hora</label><select id="fHora"></select></div>
+        <div id="blocoVolta" class="oculto"><label class="campo" for="fVolta">Data de volta *</label><input type="date" id="fVolta"></div>
+      </div>
+
+      <div id="blocoLink">
+        <label class="campo" for="fLink">Link de lista / ingressos (opcional, https://…)</label>
+        <input type="text" id="fLink" maxlength="300" placeholder="https://...">
+      </div>
+
+      <label class="campo" for="fImagem">Imagem do evento (opcional · até 6 MB)</label>
+      <input type="file" id="fImagem" accept="image/*">
+      <img id="fPrevia" class="oculto" alt="" style="max-width:100%;max-height:260px;margin-top:8px;border-radius:8px">
+
+      <div id="opcoesFixas">
+        <p class="suave" style="margin:16px 0 6px"><b>Atenção:</b> depois de criado, as opções abaixo não podem ser alteradas.</p>
+        <div class="ev-opcoes" data-campo="lista">
+          <label><input type="radio" name="lista" value="aberta" checked><b>LISTA ABERTA</b><span>Qualquer perfil pode confirmar presença.</span></label>
+          <label><input type="radio" name="lista" value="fechada"><b>LISTA FECHADA</b><span>Apenas eu insiro perfis na lista (quem pedir fica em Pendentes).</span></label>
+          <label><input type="radio" name="lista" value="secreta"><b>EVENTO SECRETO</b><span>Apenas eu insiro perfis na lista e somente os participantes têm acesso ao evento.</span></label>
+        </div>
+        <div id="opcoesEvento">
+          <div class="ev-opcoes" data-campo="publico">
+            <label><input type="radio" name="publico" value="misto"><b>EVENTO NÃO-LIBERAL</b><span>Público misto, liberal e não-liberal.</span></label>
+            <label><input type="radio" name="publico" value="liberal" checked><b>EVENTO LIBERAL</b><span>Apenas público liberal.</span></label>
+          </div>
+          <div class="ev-opcoes" data-campo="exclusivo">
+            <label><input type="radio" name="exclusivo" value="false"><b>ABERTO AO PÚBLICO</b><span>Membros e pessoas de fora podem ir.</span></label>
+            <label><input type="radio" name="exclusivo" value="true" checked><b>EXCLUSIVO PARA MEMBROS</b><span>Apenas membros da comunidade podem ir.</span></label>
+          </div>
+          <div class="ev-opcoes" data-campo="divulgacao">
+            <label><input type="radio" name="divulgacao" value="midias"><b>EM OUTRAS MÍDIAS</b><span>O evento é divulgado aqui e em outras redes sociais.</span></label>
+            <label><input type="radio" name="divulgacao" value="comunidade" checked><b>APENAS NA COMUNIDADE</b><span>O evento é divulgado só aqui dentro.</span></label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="fSalvar" type="button" style="margin-top:16px">Salvar</button>
+      <div class="msg" id="fMsg"></div>
+    </div>
+  </div>
+
+  <!-- ===================== DETALHE ===================== -->
+  <div class="oculto ev-detalhe" id="telaDetalhe">
+    <div class="cartao ev-barra-dono">
+      <a href="eventos.html" class="lnk-voltar">← voltar</a>
+      <span id="acoesDono" class="oculto">
+        <a href="#" id="dGerenciar">Gerenciar convidados</a>
+        <a href="#" id="dEditar">Editar evento</a>
+      </span>
+    </div>
+    <img class="flyer oculto" id="dFlyer" alt="Imagem do evento">
+    <div class="cartao">
+      <div class="ev-linha" style="padding:0">
+        <div class="ev-data" id="dData"></div>
+        <div class="ev-info">
+          <h3 id="dTitulo" style="font-size:1.3rem;margin-top:0"></h3>
+          <div class="suave" id="dChamada"></div>
+        </div>
+      </div>
+      <p id="dQuando" style="margin:12px 0 4px;font-weight:600"></p>
+      <p id="dLocal" style="margin:0"></p>
+      <p class="suave" id="dEndereco" style="margin:2px 0 0"></p>
+      <p id="dPublico" style="margin:10px 0 0;font-size:.88rem"></p>
+      <p id="dOrg" style="margin:6px 0 0;font-size:.88rem"></p>
+      <a href="#" id="dCopiar" style="display:inline-block;margin-top:6px;font-size:.85rem">🔗 Copiar link do evento</a>
+      <a href="#" id="dMaisInfo" class="oculto" style="display:inline-block;margin-top:8px">mais informações sobre o evento…</a>
+      <p id="dDescricao" class="oculto" style="white-space:pre-wrap"></p>
+      <a class="btn secundario oculto" id="dLink" target="_blank" rel="noopener noreferrer" style="margin-top:10px">🎟️ Lista / ingressos</a>
+      <button class="btn" id="dParticipar" type="button" style="margin-top:12px">♥ Eu vou</button>
+      <div class="msg" id="dMsg"></div>
+    </div>
+
+    <!-- Gerenciar convidados (criador) -->
+    <div class="cartao oculto" id="painelGerenciar">
+      <h2>Gerenciar convidados</h2>
+      <label class="campo" for="gNumero">Adicionar pelo nº de membro</label>
+      <div class="novo-recado">
+        <input type="text" id="gNumero" inputmode="numeric" maxlength="8" placeholder="Ex.: 10002">
+        <button class="btn" id="gAdicionar" type="button">Adicionar</button>
+      </div>
+      <div class="msg" id="gMsg"></div>
+      <p class="suave">O nº de membro aparece no perfil de cada um ("Nº 10002").</p>
+      <div class="linha-acoes"><button class="btn vermelho" id="dApagar" type="button">Apagar evento</button></div>
+    </div>
+
+    <div class="abas" id="abasDet" style="grid-template-columns:repeat(3,1fr)">
+      <button type="button" data-aba="chat" class="sel" id="tChat">Chat do evento</button>
+      <button type="button" data-aba="confirmado" id="tConf">Confirmados</button>
+      <button type="button" data-aba="pendente" id="tPend">Pendentes</button>
+    </div>
+    <div id="abaChat">
+      <div class="cartao oculto" id="chatEnvio">
+        <div class="novo-recado">
+          <textarea id="cTexto" maxlength="1000" placeholder="Escreva no chat do evento…"></textarea>
+          <button class="btn" id="cEnviar" type="button">Enviar</button>
+        </div>
+      </div>
+      <div id="chatLista"></div>
+    </div>
+    <div id="abaPessoas" class="oculto">
+      <div class="ev-confiavel oculto" id="dConfiavel">✓ Essa lista é confiável: o organizador aprova cada participante</div>
+      <div class="lista-pessoas" id="pessoas" style="padding:0 0 8px"></div>
+    </div>
+  </div>
+</main>
+
+<footer><a href="regras.html">Regras e privacidade</a> · eventos.html v2.6</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="eventos.js?v=2.5"></script>
+</body>
+</html>

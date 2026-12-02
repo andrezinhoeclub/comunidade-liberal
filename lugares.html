@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Lugares para Avaliar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+<style>
+  .cab-pag{display:flex;align-items:center;justify-content:space-between;background:var(--cartao);border-bottom:1px solid var(--linha);padding:12px 14px}
+  .cab-pag a{color:var(--marca);text-decoration:none;font-weight:600}
+  .cab-pag b{font:600 .82rem/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+  .estrelas{color:var(--marca);letter-spacing:1px;white-space:nowrap}
+  .estrelas .vazia{color:var(--linha)}
+  .lugar-item{display:flex;gap:12px;align-items:center;background:var(--cartao);border-bottom:1px solid var(--linha);padding:14px;text-decoration:none;color:var(--texto)}
+  .lugar-item .txt{flex:1;min-width:0}
+  .lugar-item h3{margin:0 0 2px;font:600 1.2rem/1.2 var(--titulo);color:var(--texto)}
+  .lugar-item .onde{color:var(--suave);font-size:.84rem}
+  .lugar-item .nota-qtd{color:var(--suave);font-size:.8rem;margin-left:4px}
+  .lugar-item .thumb{width:88px;height:88px;border-radius:10px;object-fit:cover;background:var(--cartao2);flex:0 0 88px;display:grid;place-items:center;overflow:hidden}
+  .lugar-item .thumb img{width:100%;height:100%;object-fit:cover}
+  .lugar-item .thumb .sem{width:44%;opacity:.55}
+  .intro-lugares{background:var(--cartao);padding:16px;color:var(--suave);font-size:.9rem;line-height:1.55;text-align:center;border-bottom:1px solid var(--linha)}
+  .intro-lugares b{color:var(--texto)}
+  .busca-lugares{display:grid;grid-template-columns:1fr 92px;gap:8px;padding:10px 12px;background:var(--cartao);border-bottom:1px solid var(--linha)}
+  .banner-lugar{height:190px;background:radial-gradient(80% 120% at 50% 0%,#3a2a14,var(--fundo));position:relative;overflow:hidden;display:grid;place-items:center}
+  .banner-lugar img.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .banner-lugar img.marca{height:110px;opacity:.6}
+  .resumo-lugar{background:var(--cartao);padding:14px;border-bottom:1px solid var(--linha)}
+  .resumo-lugar h1{margin:0 0 4px}
+  .chips-asp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .chip-asp{font-size:.82rem;border-radius:8px;padding:5px 10px;background:rgba(81,179,106,.14);color:#8fdca2;border:1px solid rgba(81,179,106,.35)}
+  .chip-asp.nao{background:rgba(229,72,77,.12);color:#ff9a9d;border-color:rgba(229,72,77,.35)}
+  :root[data-tema="claro"] .chip-asp{color:#2b8a3e} :root[data-tema="claro"] .chip-asp.nao{color:#c92a2a}
+  .bt-avaliar{border:1px solid var(--marca);background:none;color:var(--marca);border-radius:8px;padding:6px 14px;font:600 .85rem Inter,sans-serif;cursor:pointer}
+  .bloco-info{background:var(--cartao);border-bottom:1px solid var(--linha);padding:13px 14px;display:flex;gap:10px;align-items:flex-start;color:var(--texto);text-decoration:none}
+  .bloco-info .ic{color:var(--marca);flex:0 0 20px;text-align:center}
+  .bloco-info pre{margin:0;font:inherit;white-space:pre-wrap}
+  .acoes-lugar{display:grid;gap:8px;padding:12px;background:var(--cartao);border-bottom:1px solid var(--linha)}
+  .titulo-faixa{text-align:center;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);padding:12px;background:var(--fundo)}
+  .pessoa-linha{display:flex;align-items:center;gap:12px;background:var(--cartao);border-bottom:1px solid var(--linha);padding:10px 14px;color:var(--texto);text-decoration:none}
+  .pessoa-linha .av{width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--cartao2);flex:0 0 46px}
+  .pessoa-linha .av canvas,.pessoa-linha .av img{width:100%;height:100%;display:block}
+  .pessoa-linha small{display:block;color:var(--suave)}
+  .aval{display:flex;gap:12px;background:var(--cartao);border-bottom:1px solid var(--linha);padding:14px}
+  .aval .av{width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--cartao2);flex:0 0 46px}
+  .aval .av canvas{width:100%;height:100%;display:block}
+  .aval .corpo{flex:1;min-width:0}
+  .aval p{margin:6px 0;white-space:pre-wrap}
+  .aval .rod{display:flex;gap:10px;align-items:center;color:var(--suave);font-size:.8rem;margin-top:6px}
+  .aval .rod button{background:none;border:0;color:var(--erro);cursor:pointer;font-size:.8rem;padding:0}
+  .grade-fotos-lugar{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .grade-fotos-lugar a{aspect-ratio:1;background:var(--cartao2);overflow:hidden}
+  .grade-fotos-lugar img{width:100%;height:100%;object-fit:cover;display:block}
+  .dialogo-fundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:grid;place-items:end center}
+  @media (min-width:600px){.dialogo-fundo{place-items:center}}
+  .dialogo{width:100%;max-width:520px;background:var(--cartao);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  @media (min-width:600px){.dialogo{border-radius:16px}}
+  .dialogo h2{margin:0 0 6px}
+  .notas{display:flex;justify-content:center;gap:6px;margin:12px 0 2px}
+  .notas button{font-size:2.1rem;line-height:1;background:none;border:0;color:var(--linha);cursor:pointer;padding:2px}
+  .notas button.on{color:var(--marca)}
+  .rotulo-nota{text-align:center;color:var(--marca);font-weight:600;min-height:1.3em}
+  .aspectos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+  .aspectos label{display:flex;gap:8px;align-items:center;border:1px solid var(--linha);border-radius:10px;padding:10px;cursor:pointer;font-size:.9rem}
+  .aspectos label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+  .gostou-sim-nao{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .gostou-sim-nao label{border:1px solid var(--linha);border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+  .gostou-sim-nao label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+  .gostou-sim-nao input,.aspectos input{accent-color:var(--marca)}
+</style>
+</head>
+<body>
+<main>
+  <div class="cab-pag"><a href="eventos.html">‹ voltar</a><b>📍 Avaliação de lugares</b></div>
+  <div class="intro-lugares">
+    Dê uma nota, conte o que achou e aponte o que é <b>positivo</b> e <b>negativo</b> em cada lugar que você visita.<br>
+    Uma boa avaliação é <b>detalhada</b>: capriche no texto e ela ainda aparece no Siga-me!<br>
+    Você pode avaliar os lugares onde <b>fez check-in</b> ou confirmou presença em um evento que já aconteceu.
+    <a class="btn" href="checkin.html" style="display:block;margin-top:12px;text-decoration:none">📍 Fazer check-in onde estou</a>
+  </div>
+  <div class="abas" id="abas" style="grid-template-columns:repeat(3,1fr)">
+    <button type="button" data-aba="avaliar">Para avaliar</button>
+    <button type="button" data-aba="avaliados">Já avaliados</button>
+    <button type="button" data-aba="todos">Todos</button>
+  </div>
+  <div class="busca-lugares oculto" id="busca">
+    <input type="search" id="bTexto" maxlength="60" placeholder="Buscar pelo nome ou cidade…">
+    <select id="bUf" aria-label="Estado"><option value="">Todos</option></select>
+  </div>
+  <div id="lista"><div class="cartao"><p class="suave">Carregando…</p></div></div>
+</main>
+<footer><a href="regras.html">Regras e privacidade</a> · lugares.html v1.2</footer>
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="lugares.js?v=1.1"></script>
+</body>
+</html>

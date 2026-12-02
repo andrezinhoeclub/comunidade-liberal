@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Administração</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+</head>
+<body>
+
+
+<main>
+  <div class="cartao" id="carregando"><p class="suave">Carregando…</p></div>
+  <div class="cartao oculto" id="negado"><h1>Acesso negado</h1><p>Esta área é só da administração.</p></div>
+
+  <div class="oculto" id="painel">
+    <div class="titulo-secao">Painel da administração</div>
+    <div class="abas" style="grid-template-columns:repeat(3,1fr)" id="abasAdmin">
+      <button type="button" class="sel" data-aba="verif">Verificar</button>
+      <button type="button" data-aba="eventos">Eventos</button>
+      <button type="button" data-aba="membros">Membros</button>
+      <button type="button" data-aba="emails">E-mails</button>
+      <button type="button" data-aba="planos">Planos</button>
+      <button type="button" data-aba="destaques">Destaques</button>
+      <button type="button" data-aba="lugares">Lugares</button>
+      <button type="button" data-aba="denuncias">Denúncias <span class="bolinha" id="denPend" style="position:static;display:inline-block"></span></button>
+      <button type="button" data-aba="suporte" style="position:relative">Suporte <span class="bolinha" id="supPend" style="position:static;display:inline-block"></span></button>
+    </div>
+
+    <!-- DENÚNCIAS -->
+    <div class="oculto" id="abaDenuncias">
+      <div class="cartao">
+        <h1>Denúncias de perfis</h1>
+        <p class="suave">Denúncias que os membros fizeram pelo botão <b>⚠️ Denunciar</b> do perfil. Quem foi denunciado nunca sabe quem denunciou. Perfis com 3 denúncias graves (menor de idade, foto sem consentimento, conteúdo ilegal) são suspensos sozinhos até você olhar.</p>
+        <div class="chips" id="denFiltro">
+          <span class="chip sel" data-f="abertas">Para analisar</span>
+          <span class="chip" data-f="resolvidas">Procedentes</span>
+          <span class="chip" data-f="descartadas">Descartadas</span>
+          <span class="chip" data-f="todas">Todas</span>
+        </div>
+      </div>
+      <div id="denLista"></div>
+    </div>
+
+    <!-- SUPORTE (Falar com a Administração) -->
+    <div class="oculto" id="abaSuporte">
+      <div class="cartao">
+        <h1>Falar com a Administração</h1>
+        <p class="suave">Recados que os membros mandaram pela central de suporte. Qualquer admin pode responder; o membro vê a resposta assinada como <b>Administração</b> e recebe um aviso no menu.</p>
+        <div class="chips" id="supFiltro">
+          <span class="chip sel" data-f="pendentes">Aguardando resposta</span>
+          <span class="chip" data-f="respondidos">Respondidos</span>
+          <span class="chip" data-f="fechados">Encerrados</span>
+          <span class="chip" data-f="todos">Todos</span>
+        </div>
+      </div>
+      <div id="supLista"></div>
+    </div>
+
+    <!-- LUGARES -->
+    <div class="oculto" id="abaLugares">
+      <div class="cartao">
+        <h1>Lugares (casas) de todo o Brasil</h1>
+        <p class="suave">Os lugares são criados quando alguém cria um evento num local novo. Aqui você encontra todos, abre a página para <b>editar</b> (nome, endereço, foto, site, funcionamento) e define o <b>responsável</b> da casa. Se houver lugar repetido, junte com o certo: eventos e avaliações passam para ele.</p>
+        <div style="display:grid;grid-template-columns:1fr 90px;gap:8px">
+          <input type="search" id="lBusca" placeholder="Nome, cidade ou nº do lugar…" maxlength="60">
+          <select id="lUf" aria-label="Estado"><option value="">Brasil</option></select>
+        </div>
+      </div>
+      <div class="lista-pessoas" id="lLista"></div>
+    </div>
+
+    <!-- MEMBROS -->
+    <div class="oculto" id="abaMembros">
+      <div class="cartao">
+        <h2 style="margin:0 0 6px">Entrada de novos membros</h2>
+        <p class="suave" style="margin:0 0 8px">Aberto: qualquer pessoa cria conta pelo site. Fechado: só entra quem receber convite por e-mail. Nos dois casos a verificação é obrigatória.</p>
+        <div class="chips" id="cadAberto">
+          <div class="chip" data-v="true">🟢 Cadastro aberto</div>
+          <div class="chip" data-v="false">🔒 Só por convite</div>
+        </div>
+        <div class="linha-acoes"><a class="btn secundario" href="convidar.html">✉️ Convidar alguém agora</a></div>
+      </div>
+      <div class="cartao">
+        <h2 style="margin:0 0 6px">Segurança do login</h2>
+        <p class="suave" style="margin:0 0 8px">Quantos aparelhos cada tipo de perfil pode deixar conectados ao mesmo tempo (ao entrar num novo, o mais antigo sai) e depois de quanto tempo sem usar o app pede login e senha de novo.</p>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+          <label>Solteiro <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteiro"></label>
+          <label>Solteira <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteira"></label>
+          <label>Casal <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgCasal"></label>
+          <label>Fórum: respostas p/ criar tópico <input style="width:100%;box-sizing:border-box" type="number" min="0" max="200" id="sgForum"></label>
+          <label>Minutos sem uso <input style="width:100%;box-sizing:border-box" type="number" min="5" max="1440" step="5" id="sgInativo"></label>
+        </div>
+        <div class="linha-acoes"><button class="btn" type="button" id="sgSalvar">Salvar regras</button></div>
+      </div>
+      <div class="cartao">
+        <h1>Membros</h1>
+        <p class="suave">Busque pelo apelido. Aqui você <b>isenta da mensalidade</b>, soma dias de acesso, escolhe quem é <b>admin</b>, suspende ou bane. Todo membro novo ganha 7 dias de acesso completo depois de aprovado; depois, quem não paga usa só 5 minutos por dia.</p>
+        <input type="search" id="mBusca" placeholder="Apelido…" maxlength="24">
+        <div class="chips" style="margin-top:8px" id="mFiltro">
+          <div class="chip sel" data-f="">Todos</div>
+          <div class="chip" data-f="pendente">Aguardando verificação</div>
+          <div class="chip" data-f="suspenso">Suspensos</div>
+          <div class="chip" data-f="isento">Isentos</div>
+          <div class="chip" data-f="admin">Admins</div>
+        </div>
+      </div>
+      <div class="lista-pessoas" id="mLista"></div>
+    </div>
+
+    <!-- E-MAILS (todas as contas) -->
+    <div class="oculto" id="abaEmails">
+      <div class="cartao">
+        <h1>E-mails cadastrados</h1>
+        <p class="suave">Todas as contas criadas, com a situação de cada uma. Quem começou o cadastro e não terminou (não confirmou o e-mail ou não concluiu o convite) é <b>apagado sozinho depois de 48 horas</b>, e o e-mail fica livre de novo. Se quiser, apague antes pelo botão.</p>
+        <input type="search" id="eBusca" placeholder="E-mail ou apelido…" maxlength="60">
+        <div class="chips" style="margin-top:8px" id="eFiltro">
+          <div class="chip sel" data-f="todos">Todos</div>
+          <div class="chip" data-f="incompletos">Não concluíram</div>
+          <div class="chip" data-f="pendentes">Aguardando verificação</div>
+          <div class="chip" data-f="aprovados">Aprovados</div>
+          <div class="chip" data-f="outros">Suspensos/banidos</div>
+        </div>
+        <p class="suave" id="eTotal" style="margin:10px 0 0"></p>
+        <div class="linha-acoes"><button class="btn secundario" type="button" id="eLimpar">🧹 Apagar agora quem passou de 48 h</button></div>
+      </div>
+      <div class="lista-pessoas" id="eLista"></div>
+    </div>
+
+    <!-- PLANOS -->
+    <div class="oculto" id="abaPlanos">
+      <div class="cartao">
+        <h1>Planos</h1>
+        <p class="suave">Altere nome, dias e valor. Desmarque "ativo" para esconder um plano. Em cada plano, cole o <b>link de pagamento</b> do produto na Krowk e use a <b>URL do webhook</b> que aparece embaixo (uma por plano).</p>
+        <div id="pLista"></div>
+        <div class="msg" id="pMsg"></div>
+      </div>
+      <div class="cartao">
+        <h2 style="margin:0 0 4px">Pagamentos recebidos (Krowk)</h2>
+        <p class="suave" style="margin:0 0 8px">Cada pagamento aprovado soma os dias do plano no membro com o mesmo e-mail. Se a pessoa pagou com outro e-mail, digite o nº dela e toque em Liberar. Reembolso e chargeback tiram os dias sozinhos.</p>
+        <div class="lista-pessoas" id="pgLista"></div>
+      </div>
+    </div>
+
+    <!-- EVENTOS -->
+    <div class="oculto" id="abaEventos">
+      <div class="cartao">
+        <h1>Eventos</h1>
+        <p class="suave">Qualquer membro cria eventos pela tela de Eventos (📅 no topo). Aqui você escolhe o <b>Destaque da semana</b> e pode editar, ocultar ou apagar qualquer evento.</p>
+        <a class="btn" href="eventos.html?criar=evento">➕ Criar evento</a>
+      </div>
+      <div class="titulo-secao">Eventos cadastrados</div>
+      <div class="lista-pessoas" id="evLista"></div>
+    </div>
+
+    <!-- DESTAQUES -->
+    <div class="oculto" id="abaDestaques">
+      <div class="cartao">
+        <h1>Faixas de destaque</h1>
+        <p class="suave">Aparecem no topo da tela inicial (ex.: festa da E-Club). O link pode ser um site (https://…) ou uma página do sistema.</p>
+        <div id="dLista"></div>
+        <h2 style="margin-top:14px">Nova faixa</h2>
+        <input type="text" id="dTitulo" maxlength="80" placeholder="Título (ex.: 🎉 Halloween E-Club · Sáb 31)">
+        <input type="text" id="dSub" maxlength="120" placeholder="Subtítulo (ex.: Lista vip até 23h, clique aqui)" style="margin-top:6px">
+        <input type="text" id="dLink" maxlength="300" placeholder="Link (opcional) — https://…" style="margin-top:6px">
+        <button class="btn" id="dAdd" type="button" style="margin-top:8px">Adicionar faixa</button>
+        <div class="msg" id="dMsg"></div>
+      </div>
+    </div>
+
+    <div id="abaVerif">
+    <div class="cartao">
+      <h1>Verificações para analisar <span class="selo" id="qtd">0</span></h1>
+      <p class="suave">Confira: o <b>código</b> no papel é igual ao da tela? O <b>rosto</b> da selfie bate com o documento? A <b>data de nascimento</b> do documento é a mesma do cadastro e dá 18 anos ou mais? Se for casal, aparecem <b>os dois</b> na selfie?</p>
+      <button class="btn secundario" id="bAtualizar" type="button">Atualizar lista</button>
+    </div>
+    <div id="lista"></div>
+    <div class="cartao oculto" id="vazio"><p>Nenhuma verificação esperando. ✓</p></div>
+    </div>
+  </div>
+</main>
+
+<template id="modelo">
+  <div class="cartao">
+    <h2><span class="apelido"></span> <span class="selo tipo"></span></h2>
+    <div class="dados">
+      <b>Código</b><span class="codigoTxt" style="font:700 20px ui-monospace,Menlo,monospace;letter-spacing:3px"></span>
+      <b>Nascimento</b><span class="nasc1"></span>
+      <b class="r2">Nascimento (2)</b><span class="nasc2 r2"></span>
+      <b>Cidade</b><span class="cidade"></span>
+      <b>Enviado em</b><span class="enviado"></span>
+    </div>
+    <div class="grade fotos"></div>
+    <p class="suave">Toque na foto para abrir em tamanho grande. Os links valem por 10 minutos.</p>
+    <div class="acoes">
+      <button class="btn verde aprovar" type="button">✓ Aprovar</button>
+      <button class="btn vermelho recusar" type="button">✕ Recusar</button>
+    </div>
+    <div class="caixaRecusa oculto" style="margin-top:12px">
+      <select class="motivo">
+        <option value="">Escolha o motivo…</option>
+        <option>O código não aparece ou está diferente</option>
+        <option>Foto escura, cortada ou ilegível</option>
+        <option>O rosto não aparece</option>
+        <option>Casal: os dois precisam aparecer na selfie</option>
+        <option>Documento não confere com o cadastro</option>
+        <option value="BANIR:Menor de idade">Menor de idade (BANIR)</option>
+        <option value="BANIR:Documento falso ou de outra pessoa">Documento falso ou de outra pessoa (BANIR)</option>
+      </select>
+      <button class="btn vermelho confirmar" type="button" style="margin-top:10px">Confirmar recusa</button>
+    </div>
+    <div class="msg resultado"></div>
+  </div>
+</template>
+
+<footer>admin.html v2.19</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="admin.js?v=2.17"></script>
+</body>
+</html>

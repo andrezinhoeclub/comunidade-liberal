@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org; connect-src https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Início</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+<link rel="stylesheet" href="aovivo-ver.css?v=1.1">
+<style>
+.aviso-rosto{background:#e5484d1f;border:1px solid #e5484d66;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.4;margin-top:8px}
+.compor .previas .pv{position:relative}
+.compor .previas .pv button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
+.acoes-postar{grid-template-columns:repeat(4,1fr)!important}
+.acoes-postar a{background:var(--cartao);font:600 .9rem Inter,sans-serif;color:var(--texto);padding:13px 6px}
+</style>
+<style>
+.ult-tipo{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 10px}
+.ult-tipo button{background:var(--cartao);border:1px solid var(--linha);color:var(--suave);border-radius:8px;padding:8px 2px;font:600 .82rem Inter,sans-serif;cursor:pointer}
+.ult-tipo button.sel{background:var(--marca-suave);color:var(--marca);border-color:var(--marca)}
+.ult-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:560px){.ult-grade{grid-template-columns:repeat(5,1fr)}}
+.ult-p{display:flex;flex-direction:column;text-decoration:none;color:var(--texto);min-width:0}
+.ult-p .ft{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--cartao2);display:grid;place-items:center;font-size:2rem}
+.ult-p .ft canvas{width:100%;height:100%;display:block}
+.ult-p .ft .on{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#3fcf6b;border:2px solid #111}
+.ult-p .ft em{position:absolute;left:4px;top:4px;background:var(--marca);color:#111;font:800 .62rem Inter,sans-serif;font-style:normal;border-radius:6px;padding:2px 5px;letter-spacing:.05em}
+.ult-p b{font-size:.8rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ult-p small{font-size:.72rem;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ult-p small.qd{font-size:.68rem}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="cartao" id="carregando"><p class="suave">Carregando…</p></div>
+
+  <div class="oculto" id="tela">
+    <!-- Faixa de destaque (eventos, avisos) -->
+    <div id="destaques"></div>
+
+    <!-- Ao Vivo -->
+    <div class="aovivo">
+      <span class="titulo-av">CL Ao Vivo</span>
+      <select id="ufAoVivo" aria-label="Estado"><option value="">todos estados</option></select>
+    </div>
+
+    <!-- CL Ao Vivo: fotos de 24 horas (stories) -->
+    <div class="stories" id="stories"></div>
+
+    <!-- Publicar -->
+    <div class="acoes-postar">
+      <button type="button" id="bTexto">✏️ Texto</button>
+      <button type="button" id="bFoto">🖼️ Foto</button>
+      <button type="button" id="bVideo">🎬 Vídeo</button>
+      <a href="checkin.html" id="bCheckin" style="display:flex;align-items:center;justify-content:center;text-decoration:none">📍 Check-in</a>
+    </div>
+
+    <div class="cartao compor oculto" id="compor">
+      <textarea id="cTexto" maxlength="2000" placeholder="O que vocês querem compartilhar?"></textarea>
+      <div class="previas" id="cPrevias"></div>
+      <input type="file" id="cArquivos" accept="image/*" multiple class="oculto">
+      <input type="file" id="cCamera" accept="image/*" capture="environment" class="oculto">
+      <div class="aviso-rosto">🚫 <b>Proibido rosto à mostra</b> nas fotos (nem olho, nariz ou boca). Ao escolher a foto, o app procura os rostos e esconde; você confere antes de publicar.</div>
+      <div class="linha-acoes">
+        <button type="button" class="btn secundario" id="cTirar">📷 Tirar foto agora</button>
+        <button type="button" class="btn secundario" id="cAddFoto">🖼️ Galeria (até 4)</button>
+      </div>
+      <button type="button" class="btn" id="cPublicar" style="width:100%;margin-top:8px">Publicar</button>
+      <p class="suave">Só publique fotos suas. Toque numa foto escolhida para editar de novo; no × para tirar.</p>
+      <div class="msg" id="mCompor"></div>
+    </div>
+
+    <!-- Abas -->
+    <div class="abas" id="abas">
+      <button type="button" data-aba="pub" class="sel" id="abaPub">Publicações</button>
+      <button type="button" data-aba="hist">Histórico</button>
+      <button type="button" data-aba="ativ">Atividades</button>
+    </div>
+
+    <div id="lista"></div>
+  </div>
+</main>
+
+<footer><a href="regras.html">Regras e privacidade</a> · inicio.html v3.0</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="feed.js?v=1.6"></script>
+<script src="editor-foto.js?v=1.2"></script>
+<script src="aovivo-ver.js?v=1.2"></script>
+<script src="inicio.js?v=2.5"></script>
+</body>
+</html>

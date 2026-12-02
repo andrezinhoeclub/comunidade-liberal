@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Radar CL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=3.6">
+<link rel="stylesheet" href="radar.css?v=2.1">
+</head>
+<body>
+
+<main>
+  <div class="cartao" id="carregando"><p class="suave">Carregando…</p></div>
+  <div class="cartao oculto" id="soApp" style="text-align:center">
+    <div style="font-size:2.6rem">📡📱</div>
+    <h1 style="margin:6px 0">O Radar CL funciona só pelo celular</h1>
+    <p class="suave">O Radar usa o <b>GPS do celular</b> para mostrar quem está perto de você, os check-ins e o bate-papo do Radar. Pelo computador não dá para saber a sua localização com precisão, por isso ele só funciona no app da Comunidade no celular.</p>
+    <p class="suave" id="txtSoApp"></p>
+    <a class="btn" id="bBaixarApp" href="https://github.com/andrezinhoeclub/eclub/releases/download/app-android/comunidade-liberal.apk" style="width:100%">🤖 Baixar o app para Android</a>
+    <a class="btn secundario" href="instalar.html" style="width:100%;margin-top:8px">Como instalar o app</a>
+  </div>
+  <div class="oculto" id="tela">
+
+    <!-- Barrinha fixa ao rolar (como no CRS) -->
+    <div class="rd-fixo" id="rdFixo">
+      <span class="pin">📍</span>
+      <div><b>RADAR CL</b><small>Pessoas e Lugares Próximos</small></div>
+      <button type="button" id="bTopo">TOPO ⌃</button>
+    </div>
+
+    <!-- Topo: ajustes · cidade (atualizar) · a fim de -->
+    <div class="rd-topo">
+      <button type="button" class="rd-ic" id="bCfg" aria-label="Ajustes do Radar">⚙️</button>
+      <button type="button" class="rd-cidade" id="bCidade"><b id="rdCidade">Radar CL</b><small id="rdSub">clique para atualizar</small></button>
+      <button type="button" class="rd-ic" id="bAfim" aria-label="A fim de que hoje?">•••</button>
+    </div>
+    <div class="msg" id="mRadar"></div>
+
+    <!-- Ativar -->
+    <div class="cartao rd-ativar oculto" id="rdAtivar">
+      <h2 style="margin-top:0">📡 Ative o Radar e veja quem está perto de você</h2>
+      <ul>
+        <li>Tudo aparece a partir da <b>sua localização</b>: pessoas, lugares e o bate-papo.</li>
+        <li>Os outros veem só a <b>distância</b> (ex.: 2,8 km) e a cidade, <b>nunca onde você está</b>.</li>
+        <li>Você pode ficar <b>invisível</b> quando quiser. Desligou o Radar, sua localização é apagada.</li>
+      </ul>
+      <button class="btn" type="button" id="bAtivar" style="width:100%">📡 Ativar o Radar agora</button>
+    </div>
+
+    <div class="oculto" id="rdConteudo">
+      <div id="rdAqui"></div>
+      <div class="abas" id="abasRd" style="grid-template-columns:1fr 1fr">
+        <button type="button" class="sel" data-aba="pessoas">Pessoas</button>
+        <button type="button" data-aba="lugares">Lugares</button>
+      </div>
+
+      <!-- ===== PESSOAS ===== -->
+      <div id="abaPessoas">
+        <div class="rd-acoes">
+          <button type="button" class="azul" id="bPapo">BATER PAPO</button>
+          <a class="verde" href="checkin.html">FAZER CHECK-IN</a>
+        </div>
+        <button type="button" class="rd-papo" id="cardPapo">
+          <span class="ic">📍💬</span>
+          <span class="tx"><b>Bate-papo do Radar</b><small id="papoSub">Clique aqui para conversar</small></span>
+          <span class="seta">›</span>
+        </button>
+
+        <div class="rd-seg" id="rdTipo">
+          <button type="button" class="sel" data-v="">Todos</button>
+          <button type="button" data-v="casal">Casais</button>
+          <button type="button" data-v="solteiro">Homens</button>
+          <button type="button" data-v="solteira">Mulheres</button>
+        </div>
+        <div class="rd-filtros" id="rdFiltro">
+          <button type="button" data-v="online">🟢 Online</button>
+          <button type="button" data-v="viagem">✈️ Viagem</button>
+          <button type="button" data-v="checkin">📍 Check-in</button>
+          <button type="button" data-v="Sexo">😈 Sexo</button>
+          <button type="button" data-v="Balada">🎵 Balada</button>
+          <button type="button" data-v="Barzinho">🍺 Barzinho</button>
+        </div>
+        <button type="button" class="rd-mais" id="bMaisFiltros">mais filtros (clique aqui)</button>
+        <div class="rd-seg oculto" id="rdModo">
+          <button type="button" class="sel" data-v="proximos">Mais próximos</button>
+          <button type="button" data-v="ativos">Mais ativos agora</button>
+        </div>
+
+        <button type="button" class="rd-novos oculto" id="bNovos"></button>
+
+        <div class="rd-grade" id="grade"></div>
+      </div>
+
+      <!-- ===== LUGARES ===== -->
+      <div id="abaLugares" class="oculto">
+        <div class="rd-seg" id="lgModo" style="grid-template-columns:1fr 1fr">
+          <button type="button" class="sel" data-v="proximos">Mais Próximos</button>
+          <button type="button" data-v="ativos">Mais Ativos</button>
+        </div>
+        <div class="rd-cidades" id="lgCidades"></div>
+        <div class="rd-busca"><span>🔍</span><input type="search" id="lgBusca" placeholder="Digite o nome do local…" autocomplete="off"></div>
+        <div class="rd-titulo" id="lgTitulo">LUGARES MAIS PRÓXIMOS DE VOCÊ</div>
+        <div id="lgLista"></div>
+        <p class="suave" style="text-align:center;font-size:.85rem">Não achou a casa? <a href="checkin.html">Cadastre o lugar onde você está</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><a href="regras.html">Regras e privacidade</a> · radar.html v2.5</footer>
+
+<script src="config.js?v=1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="base.js?v=4.7"></script>
+<script src="radar.js?v=2.5"></script>
+</body>
+</html>

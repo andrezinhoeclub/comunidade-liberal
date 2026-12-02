@@ -1,0 +1,26 @@
+{
+  "id": "./inicio.html",
+  "name": "Comunidade Liberal",
+  "short_name": "Comunidade",
+  "description": "Comunidade liberal de casais e solteiros, só para maiores de 18 anos, com perfis verificados.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./inicio.html?aba=ultimas",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "categories": ["social", "lifestyle"],
+  "icons": [
+    { "src": "icone-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mensagens", "url": "./chat.html", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] },
+    { "name": "Eventos", "url": "./eventos.html", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] },
+    { "name": "Radar", "url": "./aovivo.html", "icons": [{ "src": "icone-192.png", "sizes": "192x192" }] }
+  ]
+}
