@@ -79,6 +79,7 @@
 
       <h2 style="margin-top:14px">Fotolog <span class="suave" id="qPub"></span></h2>
       <div class="fotos-grade" id="gradePub"></div>
+      <div id="blocoPriv">
       <h2 style="margin-top:14px">🔒 Meus álbuns privados <span class="suave" id="qPriv"></span></h2>
       <p class="suave" style="margin-top:0;font-size:.84rem">Crie quantos álbuns quiser (até 10). Cada álbum tem a sua lista de convidados: quem vê um não vê os outros. Quem não tem acesso enxerga só uma miniatura borrada.</p>
       <div id="blocosAlbuns"></div>
@@ -87,6 +88,8 @@
         <button class="btn" id="bNovoAlbum" type="button" style="padding:10px">+ Criar álbum</button>
       </div>
       <div class="msg" id="mAlbumNovo"></div>
+      </div>
+      <p class="suave oculto" id="avisoPrivLoja" style="margin-top:14px;font-size:.88rem">🔒 Álbuns privados ficam disponíveis apenas no site da Comunidade, não neste app.</p>
     </div>
 
     <!-- Dados -->
@@ -155,7 +158,7 @@
   </div>
 </main>
 
-<footer><a href="regras.html">Regras e privacidade</a> · meu-perfil.html v3.2</footer>
+<footer><a href="regras.html">Regras e privacidade</a> · meu-perfil.html v3.3</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>

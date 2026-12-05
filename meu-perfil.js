@@ -226,10 +226,16 @@
   }
 
   let albuns = [];
+  // App da Play Store (CLLoja): álbuns privados ficam só no site — nada de criar, enviar ou ver álbum aqui
+  const LOJA = /CLLoja/.test(navigator.userAgent);
+  if (LOJA) {
+    $('blocoPriv').classList.add('oculto'); $('avisoPrivLoja').classList.remove('oculto');
+    $('upAviso').textContent = '🚫 Fotolog: proibido rosto à mostra. Ao escolher, o app procura os rostos e esconde; você confere antes de enviar.';
+  }
   function preencherDestinos() {
     const up = $('upAlbum'), antes = up.value;
     up.innerHTML = '<option value="publico">Enviar para: Fotolog (todos os membros veem)</option>';
-    if (!albuns.length) up.insertAdjacentHTML('beforeend', '<option value="novo">Enviar para: 🔒 Álbum privado (só quem eu liberar)</option>');
+    if (!LOJA && !albuns.length) up.insertAdjacentHTML('beforeend', '<option value="novo">Enviar para: 🔒 Álbum privado (só quem eu liberar)</option>');
     albuns.forEach(a => { const o = document.createElement('option'); o.value = 'a' + a.id; o.textContent = 'Enviar para: 🔒 ' + a.nome; up.appendChild(o); });
     if ([...up.options].some(o => o.value === antes)) up.value = antes;
     const de = $('fDestino'); de.innerHTML = '<option value="publico">Fotolog</option>';
@@ -277,8 +283,8 @@
       sb.from('fotos').select('id, caminho, album, album_id, miniatura').eq('dono', eu.id).order('criado_em', { ascending: false }),
       sb.rpc('meus_albuns')]);
     const fotos = r1.data || [];
-    albuns = r2.data || [];
-    const pub = fotos.filter(f => f.album === 'publico'), priv = fotos.filter(f => f.album === 'privado');
+    albuns = LOJA ? [] : (r2.data || []);
+    const pub = fotos.filter(f => f.album === 'publico'), priv = LOJA ? [] : fotos.filter(f => f.album === 'privado');
     $('qPub').textContent = '(' + pub.length + '/40)';
     $('nFotos').textContent = pub.length;
     $('qPriv').textContent = '(' + priv.length + '/100 fotos · ' + albuns.length + '/10 álbuns)';

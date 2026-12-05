@@ -346,6 +346,14 @@
 
   async function mostrarAlbum() {
     msg('mAlbum');
+    // App da Play Store (CLLoja): álbuns privados ficam só no site
+    if (/CLLoja/.test(navigator.userAgent)) {
+      $('albuns').innerHTML = '';
+      $('semAlbuns').classList.remove('oculto');
+      $('semAlbuns').firstElementChild.textContent = 'Álbuns privados ficam disponíveis apenas no site da Comunidade, não neste app.';
+      $('albumNovo').classList.add('oculto');
+      return;
+    }
     const { data } = await sb.rpc('albuns_de', { p_dono: id });
     const lista = data || [];
     const cont = $('albuns'); cont.innerHTML = '';
