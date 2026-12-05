@@ -1059,7 +1059,8 @@
     const mais = (el) => { el.classList.add('oculto'); escondidos.push(el); return el; };
 
     secao('Configurações');
-    item('pagamento', 'Pagamento', 'planos.html',
+    // App da Play Store (CLLoja): sem menu de pagamento por enquanto (regras de cobrança da Play ainda em decisão)
+    if (!LOJA) item('pagamento', 'Pagamento', 'planos.html',
       assinatura.admin ? etiqueta('administração') : assinatura.isento ? etiqueta('isento') :
       assinatura.ativa ? etiqueta(assinatura.dias_restantes + ' dias restantes') : etiqueta('vencido', 'vencido'));
     item('olho', 'Navegação Discreta', () => {}, alternador('discreta', [['desligada', 'Desligada'], ['ligada', 'Ligada']], DISC));
