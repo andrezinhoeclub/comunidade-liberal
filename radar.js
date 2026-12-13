@@ -139,7 +139,7 @@
     data.forEach(p => {
       const a = el('a', 'rd-p'); a.href = 'perfil.html?id=' + encodeURIComponent(p.membro);
       const f = el('span', 'foto'); const rec = el('span', 'rec'); f.appendChild(rec);
-      if (p.foto_perfil && urls[p.foto_perfil]) rec.appendChild(fotoProtegida(urls[p.foto_perfil], { cortar: true, largura: 260, dono: p.membro }));
+      if (p.foto_perfil && urls[p.foto_perfil]) rec.appendChild(fotoProtegida(urls[p.foto_perfil], { cortar: true, largura: 260, dono: p.membro, perfil: true }));
       else rec.textContent = p.tipo === 'casal' ? '💑' : p.tipo === 'solteira' ? '👩' : '👨';
       if (p.a_fim) f.appendChild(el('span', 'b-afim', ICONE_AFIM[p.a_fim] || '🔥'));
       if (p.viagem) f.appendChild(el('span', 'b-viagem', '✈️'));
@@ -239,7 +239,7 @@
       const urls = await links(data.map(m => m.foto_perfil).filter(Boolean));
       data.forEach(m => {
         const d = el('div', 'rd-msg' + (m.minha ? ' minha' : '')); const av = el('a', 'av'); av.href = 'perfil.html?id=' + encodeURIComponent(m.autor);
-        if (m.foto_perfil && urls[m.foto_perfil]) av.appendChild(fotoProtegida(urls[m.foto_perfil], { cortar: true, largura: 80, dono: m.autor })); else av.textContent = m.tipo === 'casal' ? '💑' : m.tipo === 'solteira' ? '👩' : '👨';
+        if (m.foto_perfil && urls[m.foto_perfil]) av.appendChild(fotoProtegida(urls[m.foto_perfil], { cortar: true, largura: 80, dono: m.autor, perfil: true })); else av.textContent = m.tipo === 'casal' ? '💑' : m.tipo === 'solteira' ? '👩' : '👨';
         const bal = el('div', 'bal'); const n = el('a', null); n.href = av.href; n.append(sexos(m), ' ' + m.apelido);
         const s = el('small', null, (m.minha ? '' : km(m.distancia_km) + (m.cidade ? ' · ' + m.cidade : '') + ' · ') + tempo(m.criado_em));
         if (m.posso_apagar) { const ap = el('button', null, 'apagar'); ap.type = 'button'; ap.addEventListener('click', async () => { const { error } = await sb.rpc('radar_chat_apagar', { p_id: m.id }); if (!error) d.remove(); }); s.appendChild(ap); }

@@ -141,7 +141,7 @@
     data.forEach(p => {
       const a = document.createElement('a'); a.className = 'ult-p'; a.href = 'perfil.html?id=' + encodeURIComponent(p.id);
       const f = document.createElement('span'); f.className = 'ft';
-      if (p.foto_perfil && u[p.foto_perfil]) f.appendChild(fotoProtegida(u[p.foto_perfil], { cortar: true, largura: 260, dono: p.id }));
+      if (p.foto_perfil && u[p.foto_perfil]) f.appendChild(fotoProtegida(u[p.foto_perfil], { cortar: true, largura: 260, dono: p.id, perfil: true }));
       else f.textContent = p.tipo === 'casal' ? '💑' : (p.tipo === 'solteira' ? '👩' : '👨');
       if (p.online) f.appendChild(Object.assign(document.createElement('i'), { className: 'on', title: 'online agora' }));
       if (lista === 'novos' && Date.now() - new Date(p.quando).getTime() < 3 * 86400e3) f.appendChild(Object.assign(document.createElement('em'), { textContent: 'NOVO' }));

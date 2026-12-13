@@ -80,7 +80,7 @@
     data.forEach(v => {
       const linha = novoEl('div', 'v'); const av = novoEl('div', 'av');
       av.textContent = v.tipo === 'casal' ? '💑' : v.tipo === 'solteira' ? '👩' : '👨';
-      if (v.foto_perfil) links([v.foto_perfil]).then(u => { if (u[v.foto_perfil]) { av.textContent = ''; av.appendChild(fotoProtegida(u[v.foto_perfil], { cortar: true, largura: 90, dono: v.membro })); } });
+      if (v.foto_perfil) links([v.foto_perfil]).then(u => { if (u[v.foto_perfil]) { av.textContent = ''; av.appendChild(fotoProtegida(u[v.foto_perfil], { cortar: true, largura: 90, dono: v.membro, perfil: true })); } });
       const tx = novoEl('div'); const a = novoEl('a', null, v.apelido + (v.uf ? ' . ' + v.uf : '')); a.href = 'perfil.html?id=' + encodeURIComponent(v.membro);
       tx.append(a, novoEl('small', null, fmt(v.visto_em)));
       linha.append(av, tx); $('listaVisitas').appendChild(linha);
@@ -195,7 +195,7 @@
     $('avatar').textContent = '👤';
     if (!fotoPerfil) return;
     const u = await links([fotoPerfil]);
-    if (u[fotoPerfil]) { $('avatar').textContent = ''; $('avatar').appendChild(fotoProtegida(u[fotoPerfil], { cortar: true, largura: 300 })); }
+    if (u[fotoPerfil]) { $('avatar').textContent = ''; $('avatar').appendChild(fotoProtegida(u[fotoPerfil], { cortar: true, largura: 300, perfil: true })); }
   }
 
   // ---------- Miniatura borrada (24 px) que fica no banco para quem ainda não tem acesso ----------

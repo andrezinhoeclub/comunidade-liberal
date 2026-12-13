@@ -434,7 +434,7 @@
     // Fora do app só trava foto de OUTRA pessoa — gerenciar as próprias fotos continua funcionando no navegador
     if (!EH_APP && o.dono && o.dono !== meuId) return fotoSoApp(o);
     const c = document.createElement('canvas');
-    c.className = 'foto-protegida';
+    c.className = 'foto-protegida' + (o.perfil ? ' revelada' : '');   // foto de PERFIL fica nítida; as demais seguem a Navegação Discreta
     c.setAttribute('role', 'img');
     c.setAttribute('aria-label', o.alt || 'Foto');
     c.addEventListener('contextmenu', e => e.preventDefault());
@@ -725,7 +725,7 @@
     if (!p.foto_perfil) return;
     const u = await links([p.foto_perfil]);
     const dono = p.autor || p.membro || p.outro || p.id;
-    if (u[p.foto_perfil]) { el.textContent = ''; el.appendChild(fotoProtegida(u[p.foto_perfil], { cortar: true, largura: largura || 200, dono })); }
+    if (u[p.foto_perfil]) { el.textContent = ''; el.appendChild(fotoProtegida(u[p.foto_perfil], { cortar: true, largura: largura || 200, dono, perfil: true })); }
   }
 
   // ---------- Acesso: precisa estar aprovado e com assinatura ativa ----------

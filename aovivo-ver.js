@@ -61,7 +61,7 @@
       const i = s.autores.length; s.autores.push(a);
       const b = el('a', 'story' + (a.nao_vistos > 0 ? '' : ' visto')); b.href = '#'; b.title = a.apelido;
       const d = el('span', 'dentro');
-      if (a.foto_perfil && urls[a.foto_perfil]) d.appendChild(fotoProtegida(urls[a.foto_perfil], { cortar: true, largura: 140, dono: a.autor }));
+      if (a.foto_perfil && urls[a.foto_perfil]) d.appendChild(fotoProtegida(urls[a.foto_perfil], { cortar: true, largura: 140, dono: a.autor, perfil: true }));
       else d.textContent = ICONE[a.tipo] || '👤';
       b.appendChild(d);
       b.addEventListener('click', (e) => { e.preventDefault(); abrir(s.autores, i); });
