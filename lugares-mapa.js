@@ -1,4 +1,4 @@
-// lugares-mapa.js — v2.1 — Check-in no modelo do CRS: UM campo de busca + "Mais próximos" e "Mais ativos agora".
+// lugares-mapa.js — v2.2 — Check-in no modelo do CRS: UM campo de busca + "Mais próximos" e "Mais ativos agora".
 // Primeiro os lugares da Comunidade (na hora), depois os do mapa gratuito (OpenStreetMap), no mundo todo.
 // window.LUGARES.montar(caixa, { aoFazer }) — check-in sempre público
 (function () {
@@ -27,20 +27,31 @@
   // Casas noturnas, bares, swing e motéis perto de você (OpenStreetMap). Pergunta a 3 servidores ao mesmo tempo
   // e usa o primeiro que responder (o servidor principal vive lotado e era o motivo da demora).
   const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  // Guarda no aparelho a última lista do mapa: ao reabrir no mesmo lugar ela aparece na hora (vale 3 h e 150 m)
+  const CACHE = 'cl_mapa_perto';
+  function lerCache(pos) {
+    try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null');
+      if (c && Date.now() - c.t < 3 * 3600e3 && distM(c.la, c.lo, pos.latitude, pos.longitude) < 150) return c.d; } catch (e) {}
+    return null;
+  }
+  function gravarCache(pos, d) { try { localStorage.setItem(CACHE, JSON.stringify({ la: pos.latitude, lo: pos.longitude, t: Date.now(), d })); } catch (e) {} }
   async function mapaPerto(pos, raio) {
-    const q = '[out:json][timeout:8];(' +
-      'nwr(around:' + raio + ',' + pos.latitude + ',' + pos.longitude + ')["amenity"~"^(nightclub|bar|pub|stripclub|swingerclub|love_hotel|biergarten|events_venue)$"]["name"];' +
-      'nwr(around:' + raio + ',' + pos.latitude + ',' + pos.longitude + ')["tourism"="motel"]["name"];' +
-      ');out center 40;';
-    const um = (url) => comLimite(7000, (signal) => fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+    const c = lerCache(pos); if (c) return c;
+    const q = '[out:json][timeout:6];(' +
+      'nwr(around:' + raio + ',' + pos.latitude + ',' + pos.longitude + ')["amenity"~"^(nightclub|bar|pub|stripclub|swingerclub|love_hotel|biergarten|events_venue|restaurant|cafe|casino|theatre)$"]["name"];' +
+      'nwr(around:' + raio + ',' + pos.latitude + ',' + pos.longitude + ')["tourism"~"^(motel|hotel|guest_house|hostel)$"]["name"];' +
+      ');out center 80;';
+    const um = (url) => comLimite(6000, (signal) => fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, referrerPolicy: 'strict-origin-when-cross-origin', signal })
       .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }));
     const j = await Promise.any(OVERPASS.map(um));
-    return (j.elements || []).map(e => {
+    const itens = (j.elements || []).map(e => {
       const lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon, t = e.tags || {};
       return { mapa: true, nome: t.name, lat, lng, tipo: TIPOS[t.amenity] || TIPOS[t.tourism] || '',
                endereco: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', '), cidade: t['addr:city'] || '', uf: '' };
     }).filter(x => x.nome && x.lat != null);
+    gravarCache(pos, itens);
+    return itens;
   }
   // Busca pelo nome no mapa do MUNDO TODO (Photon / OpenStreetMap), começando por perto de você
   async function mapaNome(texto, pos) {
@@ -94,7 +105,7 @@
       const tx = el('div', 'tx');
       const a = el(l.mapa ? 'b' : 'a', null, l.nome); if (!l.mapa) a.href = 'lugar.html?id=' + l.id; else a.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
       const raio = l.raio_m || 150;
-      const dentro = pos && l.distancia_m != null && l.distancia_m <= raio + Math.min(pos.accuracy || 0, 100);
+      const dentro = pos && !pos.provisoria && l.distancia_m != null && l.distancia_m <= raio + Math.min(pos.accuracy || 0, 100);
       const partes = [];
       if (l.mapa) partes.push('🗺️ ' + (l.tipo || 'No mapa'));
       partes.push(dentro ? '📍 Você está aqui' : l.distancia_m != null ? dist(l.distancia_m) + ' de distância' : (l.mapa ? '' : 'sem localização marcada'));
@@ -105,7 +116,7 @@
       if (l.checkins_12h) { const s = el('small', 'lp-agora', '🔥 ' + l.checkins_12h + (l.checkins_12h == 1 ? ' pessoa' : ' pessoas') + ' aqui agora'); tx.appendChild(s); }
       if (l.evento_titulo) tx.appendChild(el('small', 'lp-evento', '🎉 Hoje: ' + l.evento_titulo + (l.confirmados ? ' · ' + l.confirmados + ' confirmado' + (l.confirmados == 1 ? '' : 's') : '')));
       if (l.estiveram) tx.appendChild(el('small', null, l.eu_estive ? (l.estiveram > 1 ? '👣 Você e mais ' + (l.estiveram - 1) + ' já estiveram aqui' : '👣 Você já esteve aqui') : '👣 ' + l.estiveram + (l.estiveram == 1 ? ' membro já esteve aqui' : ' membros já estiveram aqui')));
-      const b = el('button', null, dentro ? 'Check-in' : 'Longe'); b.type = 'button'; b.disabled = !dentro;
+      const b = el('button', null, pos && pos.provisoria ? 'Aguarde…' : dentro ? 'Check-in' : 'Longe'); b.type = 'button'; b.disabled = !dentro;
       if (l.meu_ultimo && Date.now() - new Date(l.meu_ultimo).getTime() < 6 * 3600e3) { b.textContent = '✓ Feito'; b.classList.add('feito'); b.disabled = true; }
       b.addEventListener('click', async () => {
         b.disabled = true;
@@ -124,6 +135,7 @@
       return d;
     }
     async function fazerCheckin(id, b) {
+      if (!pos || pos.provisoria) { b.disabled = false; toast('Aguarde o GPS confirmar onde você está.'); return false; }
       const { data: r0, error: e } = await sb.rpc('fazer_checkin', { p_lugar: id, p_lat: pos.latitude, p_lng: pos.longitude,
         p_precisao: Math.round(pos.accuracy || 0), p_visivel: 'feed', p_evento: null });
       const r = r0 && r0[0];
@@ -163,6 +175,7 @@
       if (pos) fora.forEach(m => { m.distancia_m = distM(pos.latitude, pos.longitude, m.lat, m.lng); });
       return nossos.concat(fora.sort((a, b) => (a.distancia_m || 0) - (b.distancia_m || 0)));
     }
+    const ordenar = (a) => a.slice().sort((x, y) => (x.distancia_m == null) - (y.distancia_m == null) || (x.distancia_m || 0) - (y.distancia_m || 0));
     function pintar(itens, vazio, extra) {
       lista.innerHTML = '';
       if (!itens.length && vazio) lista.appendChild(el('p', 'suave', vazio));
@@ -189,16 +202,17 @@
         pintar(nossos, 'Ninguém fez check-in perto de você nas últimas horas. Seja o primeiro! 😉');
         return;
       }
-      msgx('info', '🔎 Procurando lugares perto de você…');
-      const mapaP = mapaPerto(meu, 2000).catch(() => []);
-      const nossos = await daComunidade(meu, 'perto');
+      // Mais próximos: Comunidade + mapa (500 m, comércios e casas), cada um aparece assim que chega
+      let nossos = null, mapa = lerCache(meu);        // se já buscou aqui há pouco, a lista sai na hora
+      const redesenhar = () => { if (v !== vez) return;
+        pintar(ordenar(juntar(nossos || [], mapa || [])), nossos && mapa ? 'Nenhum lugar encontrado perto de você. Busque pelo nome acima ou cadastre o lugar onde você está.' : null); };
+      msgx('info', mapa ? '🔄 Atualizando os lugares perto de você…' : '🔎 Procurando lugares perto de você…');
+      if (mapa) redesenhar();
+      const pN = daComunidade(meu, 'perto').then(r => { nossos = r; redesenhar(); }).catch(() => { nossos = []; redesenhar(); });
+      const pM = mapaPerto(meu, 700).then(r => { mapa = r; redesenhar(); }).catch(() => { mapa = mapa || []; });
+      await Promise.all([pN, pM]);
       if (v !== vez) return;
-      if (nossos.length) pintar(nossos);
-      msgx('info', '🗺️ Buscando mais lugares no mapa…');
-      const mapa = await mapaP;
-      if (v !== vez) return;
-      msgx();
-      pintar(juntar(nossos, mapa), 'Nenhum lugar encontrado perto de você. Busque pelo nome acima ou cadastre o lugar onde você está.');
+      msgx(); redesenhar();
     }
     aPerto.addEventListener('click', () => { modo = 'perto'; aPerto.classList.add('sel'); aAtivos.classList.remove('sel'); carregarLista(); });
     aAtivos.addEventListener('click', () => { modo = 'ativos'; aAtivos.classList.add('sel'); aPerto.classList.remove('sel'); carregarLista(); });
@@ -225,12 +239,12 @@
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(timer); porNome(); } });
 
     return {
-      perto: (p) => { pos = p || pos; return inp.value.trim().length >= 2 ? porNome() : carregarLista(); },
+      perto: (p, prov) => { if (p) pos = prov ? { latitude: p.latitude, longitude: p.longitude, accuracy: p.accuracy || 0, provisoria: true } : p; return inp.value.trim().length >= 2 ? porNome() : carregarLista(); },
       definirPosicao: (p) => { pos = p; },
       buscar: (t) => { inp.value = t; return porNome(); },
       vazio: () => carregarLista()
     };
   }
 
-  window.LUGARES = { montar, mapaPerto, mapaNome, ondeFica };
+  window.LUGARES = { montar, mapaPerto, mapaNome, ondeFica, aquecer: (p) => mapaPerto(p, 700).catch(() => {}) };
 })();
