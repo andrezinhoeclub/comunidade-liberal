@@ -175,3 +175,7 @@ body.adm .plano-campo span{display:block;font-size:.82rem;color:var(--suave);mar
 body.adm .plano-ativo{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--texto);font-size:.92rem}
 body.adm .plano-ativo input{width:22px;height:22px;accent-color:var(--marca)}
 body.adm .plano-linha .f-sec-btn{width:100%}
+
+/* influenciador */
+body.adm .f-inf{display:grid;gap:10px}
+body.adm .f-inf .plano-campo input{width:100%}

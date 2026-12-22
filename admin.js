@@ -116,7 +116,10 @@
     const { data: adms } = await sb.from('admins').select('user_id, criado_em').order('criado_em');
     const ADM = new Set((adms || []).map(x => x.user_id));
     const dono = adms && adms[0] ? adms[0].user_id : null;
+    const { data: infl } = await sb.from('influenciadores').select('perfil, comissao_pct, chave_pix');
+    const INFL = new Map((infl || []).map(x => [x.perfil, x]));
     if (filtroM === 'isento') q = q.eq('isento', true);
+    else if (filtroM === 'influenciador') q = q.in('id', INFL.size ? [...INFL.keys()] : ['00000000-0000-0000-0000-000000000000']);
     else if (filtroM === 'admin') q = q.in('id', [...ADM].length ? [...ADM] : ['00000000-0000-0000-0000-000000000000']);
     else if (filtroM) q = q.eq('status', filtroM);
     const { data, error } = await q;
@@ -129,7 +132,7 @@
       const ativo = m.isento || (m.acesso_ate && new Date(m.acesso_ate) > agora);
       const emTeste = !m.isento && m.teste_ate && new Date(m.teste_ate) > agora && m.acesso_ate && new Date(m.acesso_ate) > agora && new Date(m.acesso_ate) <= new Date(new Date(m.teste_ate).getTime() + 60000);
       const dt = (d) => new Date(d).toLocaleDateString('pt-BR');
-      const curto = ehAdm ? 'Admin, sem mensalidade' : m.isento ? 'Isento' : emTeste ? 'Teste até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Até ' : 'Venceu ') + dt(m.acesso_ate) : 'Sem plano';
+      const curto = ehAdm ? 'Admin, sem mensalidade' : INFL.has(m.id) ? 'Influenciador, ' + INFL.get(m.id).comissao_pct + '%' : m.isento ? 'Isento' : emTeste ? 'Teste até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Até ' : 'Venceu ') + dt(m.acesso_ate) : 'Sem plano';
       const longo = ehAdm ? 'Admin: não paga mensalidade, a data de vencimento não vale' : m.isento ? 'Isento, não paga mensalidade' : emTeste ? 'Teste grátis até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Acesso até ' : 'Venceu em ') + dt(m.acesso_ate) : 'Sem assinatura';
       const ROT = { aprovado: 'Aprovado', pendente: 'Aguardando verificação', suspenso: 'Suspenso', banido: 'Banido' };
       const tipoTxt = formacao(m);
@@ -140,6 +143,7 @@
       const esq = novoEl('div', 'mrow-esq');
       const nome = novoEl('div', 'mrow-nome'); nome.append(novoEl('b', null, m.apelido), novoEl('span', 'mrow-num', 'nº ' + m.numero));
       if (ehAdm) nome.appendChild(novoEl('span', 'mrow-tag', 'admin'));
+      if (INFL.has(m.id)) nome.appendChild(novoEl('span', 'mrow-tag', 'influenciador'));
       esq.append(nome, novoEl('div', 'mrow-sub', tipoTxt + ' · ' + m.cidade + '/' + m.uf));
       const dir = novoEl('div', 'mrow-dir');
       dir.append(novoEl('div', 'mrow-acesso' + (ehAdm ? ' isento' : !ativo && m.acesso_ate ? ' venceu' : m.isento ? ' isento' : ''), curto));
@@ -179,6 +183,35 @@
           bV.append(novoEl('span', 'f-t', 'Verificar agora'), novoEl('span', 'f-d', 'Abre o documento e a selfie para aprovar ou recusar'));
           bV.addEventListener('click', () => { fecharFicha(); irParaVerificacao(m.id); });
           sV.appendChild(bV);
+        }
+        // influenciador: isento de mensalidade e recebe comissão sobre quem ele convidou
+        if (!ehAdm) {
+          const sI = secao('Influenciador');
+          const inf = INFL.get(m.id);
+          sI.appendChild(novoEl('p', 'f-nota', inf
+            ? 'Comissão de ' + inf.comissao_pct + '% sobre o valor líquido dos pagamentos de quem ele convidou. Pix: ' + (inf.chave_pix || 'não informado') + '. Não paga mensalidade.'
+            : 'Quem é influenciador não paga mensalidade e recebe comissão sobre o valor líquido dos pagamentos de quem ele convidou.'));
+          const form = novoEl('div', 'f-inf');
+          const pct = novoEl('input'); pct.type = 'number'; pct.inputMode = 'decimal'; pct.min = '0'; pct.max = '100'; pct.step = '0.5'; pct.value = inf ? inf.comissao_pct : 40;
+          const pix = novoEl('input'); pix.type = 'text'; pix.maxLength = 120; pix.value = (inf && inf.chave_pix) || ''; pix.placeholder = 'Chave Pix para o repasse';
+          const cp = novoEl('label', 'plano-campo'); cp.append(novoEl('span', null, 'Comissão (%)'), pct);
+          const cx = novoEl('label', 'plano-campo'); cx.append(novoEl('span', null, 'Chave Pix'), pix);
+          const salvarInf = novoEl('button', 'f-sec-btn', inf ? 'Salvar comissão e Pix' : 'Tornar influenciador'); salvarInf.type = 'button';
+          salvarInf.addEventListener('click', async () => {
+            const v = Number(pct.value);
+            if (!(v >= 0 && v <= 100)) { toast('A comissão vai de 0 a 100%.'); return; }
+            salvarInf.disabled = true;
+            const { error: e } = await sb.rpc('admin_definir_influenciador', { p_id: m.id, p_sim: true, p_pct: v, p_pix: pix.value.trim() || null });
+            toast(e ? 'Erro: ' + e.message : (inf ? 'Salvo ✓' : m.apelido + ' agora é influenciador e está isento de mensalidade ✓'));
+            if (e) { salvarInf.disabled = false; return; }
+            fecharFicha(); carregarMembros();
+          });
+          form.append(cp, cx, salvarInf); sI.appendChild(form);
+          if (inf) item(sI, 'Tirar status de influenciador', 'Volta a pagar mensalidade; para de gerar comissão', async () => {
+            if (!confirmar('Tirar o status de ' + m.apelido + '? Ele volta a pagar mensalidade e os pagamentos novos dos convidados deixam de gerar comissão. Toque de novo para confirmar.')) return false;
+            const { error: e } = await sb.rpc('admin_definir_influenciador', { p_id: m.id, p_sim: false });
+            toast(e ? 'Erro: ' + e.message : 'Status removido ✓'); return !e;
+          });
         }
         const sMens = ehAdm ? null : secao('Mensalidade');
         if (!ehAdm) item(sMens, m.isento ? 'Voltar a cobrar' : 'Isentar mensalidade', m.isento ? 'Passa a pagar de novo' : 'Acesso livre, sem cobrança', () => rpc(!m.isento, 0));
