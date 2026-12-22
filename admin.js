@@ -106,32 +106,11 @@
     return fechar;
   }
 
-  // Números de quem foi excluído: ficam inativos para sempre (tabela numeros_inativos)
-  async function listarInativos(busca) {
-    let q = sb.from('numeros_inativos').select('numero, apelido, tipo, cidade, uf, excluido_em').order('numero', { ascending: false }).limit(200);
-    if (/^\d+$/.test(busca)) q = q.eq('numero', Number(busca));
-    else if (busca) q = q.ilike('apelido', '%' + busca + '%');
-    const { data, error } = await q;
-    $('mLista').innerHTML = '';
-    if (error) { $('mLista').textContent = 'Erro: ' + error.message + ' (falta criar a tabela de números inativos no Supabase)'; return; }
-    $('mLista').appendChild(novoEl('p', 'suave', 'Números de contas excluídas. Eles não voltam a ser usados por ninguém.'));
-    if (!data.length) { $('mLista').appendChild(novoEl('p', 'suave', 'Nenhum número inativo ainda.')); return; }
-    data.forEach(n => {
-      const linha = novoEl('div', 'mrow st-inativo');
-      const esq = novoEl('div', 'mrow-esq');
-      const nome = novoEl('div', 'mrow-nome'); nome.append(novoEl('b', null, n.apelido || 'Conta excluída'), novoEl('span', 'mrow-num', 'nº ' + n.numero));
-      esq.append(nome, novoEl('div', 'mrow-sub', [n.cidade && n.uf ? n.cidade + '/' + n.uf : '', n.excluido_em ? 'excluída em ' + new Date(n.excluido_em).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · ')));
-      const dir = novoEl('div', 'mrow-dir'); dir.appendChild(novoEl('div', 'mrow-st', 'Inativo'));
-      linha.append(esq, dir); $('mLista').appendChild(linha);
-    });
-  }
-
   async function carregarMembros() {
     carregarCadastro(); carregarSeguranca();
     let q = sb.from('perfis').select('id, numero, apelido, tipo, sexo_1, sexo_2, cidade, uf, status, isento, acesso_ate, teste_ate, criado_em')
       .order('criado_em', { ascending: false }).limit(50);
     const busca = $('mBusca').value.trim().replace(/[%_\\,()]/g, '');
-    if (filtroM === 'excluidos') { listarInativos(busca); return; }
     if (/^\d+$/.test(busca)) q = q.eq('numero', Number(busca));
     else if (busca) q = q.ilike('apelido', '%' + busca + '%');
     const { data: adms } = await sb.from('admins').select('user_id, criado_em').order('criado_em');
@@ -216,7 +195,7 @@
         if (!ehAdm) {
           const perigo = novoEl('div', 'f-sec f-perigo');
           perigo.append(novoEl('h3', null, 'Excluir conta'),
-            novoEl('p', null, 'Apaga o perfil, as fotos e as conversas de ' + m.apelido + '. O nº ' + m.numero + ' fica inativo para sempre e ninguém mais usa esse número no site. O e-mail e o apelido ficam livres.'));
+            novoEl('p', null, 'Apaga o perfil, as fotos e as conversas de ' + m.apelido + '. O nº ' + m.numero + ' é apagado junto com a conta. O e-mail e o apelido ficam livres.'));
           const bEx = novoEl('button', 'f-excluir', 'Excluir conta'); bEx.type = 'button';
           const conf = novoEl('div', 'f-conf oculto');
           conf.appendChild(novoEl('p', null, 'Excluir ' + m.apelido + ' (nº ' + m.numero + ') de vez? Não dá para desfazer.'));
@@ -227,7 +206,7 @@
           bSim.addEventListener('click', async () => {
             bSim.disabled = true; bNao.disabled = true;
             const erro = await excluirConta(m.id);
-            toast(erro ? 'Erro: ' + erro : 'Conta excluída ✓ O nº ' + m.numero + ' ficou inativo.');
+            toast(erro ? 'Erro: ' + erro : 'Conta excluída ✓ O nº ' + m.numero + ' foi apagado junto.');
             if (erro) { bSim.disabled = false; bNao.disabled = false; return; }
             fecharFicha(); carregarMembros();
           });
