@@ -468,8 +468,7 @@
         };
         const sCasa = secao('Casa');
         link(sCasa, 'Abrir / editar', 'Nome, endereço, foto, site e funcionamento', 'lugar.html?id=' + l.id);
-        if (parceira) link(sCasa, 'Painel da casa', 'Brinde do check-in e dados da casa', 'casa.html?id=' + l.id);
-        item(sCasa, parceira ? 'Tirar das parceiras' : 'Tornar parceira', parceira ? 'O brinde do check-in deixa de valer' : 'Libera brinde no check-in e painel da casa', async () => {
+        item(sCasa, parceira ? 'Tirar das parceiras' : 'Tornar parceira', parceira ? 'O brinde do check-in deixa de valer' : 'Libera o brinde do check-in (o painel da casa fica no app)', async () => {
           if (parceira && !confirmar('Toque de novo para tirar "' + l.nome + '" das parceiras (o brinde para de valer).')) return false;
           const { error: e } = await sb.rpc('admin_parceira', { p_lugar: l.id, p_sim: !parceira });
           toast(e ? 'Erro: ' + e.message : !parceira ? l.nome + ' agora é parceira ✓ Configure o brinde no painel da casa.' : l.nome + ' não é mais parceira.');
