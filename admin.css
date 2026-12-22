@@ -71,3 +71,35 @@ body.adm footer{margin:28px 0 0;padding:0 16px}
 @media (min-width:640px){
   body.adm #abasAdmin,body.adm .chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 }
+
+/* ---- Membros: linha com cabeçalho, botão principal e painel "Gerenciar" ---- */
+body.adm .pessoa.membro{display:block;padding:16px 0}
+body.adm .m-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+body.adm .m-nome{font:700 1.08rem "Bitter",Georgia,serif;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
+body.adm .m-num{font-size:.8rem;color:var(--suave);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
+body.adm .m-status{font-size:.76rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--cartao2);color:var(--suave)}
+body.adm .st-aprovado{background:rgba(81,179,106,.16);color:#7fd49a}
+body.adm .st-pendente{background:rgba(240,160,32,.16);color:#f3b957}
+body.adm .st-suspenso{background:rgba(229,72,77,.16);color:#ff8a8f}
+body.adm .st-banido,body.adm .st-inativo{background:#2a2520;color:#9d907f}
+body.adm .st-admin{background:rgba(214,178,110,.2);color:var(--marca2)}
+body.adm .m-sub{margin:6px 0 0;font-size:.88rem}
+body.adm .m-acesso{font-size:.88rem;color:var(--texto);margin-top:2px}
+body.adm .m-acesso.venceu{color:#f3b957}
+body.adm .m-barra{display:flex;gap:8px;margin-top:12px}
+body.adm .m-barra button{flex:1 1 0;min-height:44px;border-radius:8px;font:600 .92rem "DM Sans",Inter,sans-serif;cursor:pointer}
+body.adm .m-abrir{background:none;border:1px solid var(--linha);color:var(--texto)}
+body.adm .m-abrir[aria-expanded=true]{border-color:var(--marca);color:var(--marca)}
+body.adm .m-mais{margin-top:12px;padding:14px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px}
+body.adm .m-grupo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.adm .m-grupo button{width:100%;min-height:44px}
+body.adm .m-perigo{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
+body.adm .m-perigo>p{margin:0 0 10px}
+body.adm .m-perigo>button,body.adm .m-conf-botoes button{width:100%;min-height:46px;border-radius:8px;font:700 .95rem "DM Sans",Inter,sans-serif}
+body.adm .m-perigo>button.nao{background:none;border:1px solid var(--erro);color:#ff8a8f}
+body.adm .m-conf{background:#2a1517;border:1px solid #5e2424;border-radius:10px;padding:12px}
+body.adm .m-conf p{margin:0 0 10px;color:#ffd0d2;font-weight:600}
+body.adm .m-conf-botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.adm .m-conf-botoes button{background:none;border:1px solid var(--linha);color:var(--texto)}
+body.adm .m-conf-botoes button.nao{background:var(--erro);border-color:var(--erro);color:#fff}
+@media (min-width:640px){body.adm .m-barra button{flex:0 0 auto;padding:0 18px}body.adm .m-grupo{grid-template-columns:repeat(4,auto);justify-content:start}}

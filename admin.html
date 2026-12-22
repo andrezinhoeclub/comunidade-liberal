@@ -9,7 +9,7 @@
 <title>Administração</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
-<link rel="stylesheet" href="admin.css?v=1.0">
+<link rel="stylesheet" href="admin.css?v=1.1">
 </head>
 <body class="adm">
 
@@ -101,13 +101,14 @@
       <div class="cartao">
         <h1>Membros</h1>
         <p class="suave">Busque pelo apelido. Aqui você <b>isenta da mensalidade</b>, soma dias de acesso, escolhe quem é <b>admin</b>, suspende ou bane. Todo membro novo ganha 7 dias de acesso completo depois de aprovado; depois, quem não paga usa só 5 minutos por dia.</p>
-        <input type="search" id="mBusca" placeholder="Apelido…" maxlength="24">
+        <input type="search" id="mBusca" placeholder="Apelido ou nº do membro…" maxlength="24">
         <div class="chips" style="margin-top:8px" id="mFiltro">
           <div class="chip sel" data-f="">Todos</div>
           <div class="chip" data-f="pendente">Aguardando verificação</div>
           <div class="chip" data-f="suspenso">Suspensos</div>
           <div class="chip" data-f="isento">Isentos</div>
           <div class="chip" data-f="admin">Admins</div>
+          <div class="chip" data-f="excluidos">Nºs inativos</div>
         </div>
       </div>
       <div class="lista-pessoas" id="mLista"></div>
@@ -218,11 +219,11 @@
   </div>
 </template>
 
-<footer>admin.html v3.0</footer>
+<footer>admin.html v3.1</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="base.js?v=4.9"></script>
-<script src="admin.js?v=2.17"></script>
+<script src="admin.js?v=2.18"></script>
 </body>
 </html>

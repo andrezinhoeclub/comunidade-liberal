@@ -83,12 +83,34 @@
     toast(error ? 'Erro: ' + error.message : 'Regras de login salvas ✓'); carregarSeguranca();
   });
 
+  // Números de quem foi excluído: ficam inativos para sempre (tabela numeros_inativos)
+  async function listarInativos(busca) {
+    let q = sb.from('numeros_inativos').select('numero, apelido, tipo, cidade, uf, excluido_em').order('numero', { ascending: false }).limit(200);
+    if (/^\d+$/.test(busca)) q = q.eq('numero', Number(busca));
+    else if (busca) q = q.ilike('apelido', '%' + busca + '%');
+    const { data, error } = await q;
+    $('mLista').innerHTML = '';
+    if (error) { $('mLista').textContent = 'Erro: ' + error.message + ' (falta criar a tabela de números inativos no Supabase)'; return; }
+    $('mLista').appendChild(novoEl('p', 'suave', 'Números de contas excluídas. Eles não voltam a ser usados por ninguém.'));
+    if (!data.length) { $('mLista').appendChild(novoEl('p', 'suave', 'Nenhum número inativo ainda.')); return; }
+    data.forEach(n => {
+      const linha = novoEl('div', 'pessoa membro');
+      const topo = novoEl('div', 'm-topo');
+      topo.append(novoEl('span', 'm-nome', n.apelido || 'Conta excluída'), novoEl('span', 'm-num', 'nº ' + n.numero), novoEl('span', 'm-status st-inativo', 'Inativo'));
+      const info = novoEl('div', 'm-info');
+      info.append(topo, novoEl('div', 'suave m-sub', [n.cidade && n.uf ? n.cidade + '/' + n.uf : '', n.excluido_em ? 'excluída em ' + new Date(n.excluido_em).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · ')));
+      linha.appendChild(info); $('mLista').appendChild(linha);
+    });
+  }
+
   async function carregarMembros() {
     carregarCadastro(); carregarSeguranca();
     let q = sb.from('perfis').select('id, numero, apelido, tipo, sexo_1, sexo_2, cidade, uf, status, isento, acesso_ate, teste_ate, criado_em')
       .order('criado_em', { ascending: false }).limit(50);
     const busca = $('mBusca').value.trim().replace(/[%_\\,()]/g, '');
-    if (busca) q = q.ilike('apelido', '%' + busca + '%');
+    if (filtroM === 'excluidos') { listarInativos(busca); return; }
+    if (/^\d+$/.test(busca)) q = q.eq('numero', Number(busca));
+    else if (busca) q = q.ilike('apelido', '%' + busca + '%');
     const { data: adms } = await sb.from('admins').select('user_id, criado_em').order('criado_em');
     const ADM = new Set((adms || []).map(x => x.user_id));
     const dono = adms && adms[0] ? adms[0].user_id : null;
@@ -100,35 +122,79 @@
     if (error) { $('mLista').textContent = 'Erro: ' + error.message; return; }
     if (!data.length) { $('mLista').appendChild(novoEl('p', 'suave', 'Ninguém encontrado.')); return; }
     data.forEach(m => {
-      const linha = novoEl('div', 'pessoa');
-      const info = novoEl('div');
-      const a = novoEl('a', null, m.apelido + ' · nº ' + m.numero); a.href = 'perfil.html?id=' + encodeURIComponent(m.id);
-      const ativo = m.isento || (m.acesso_ate && new Date(m.acesso_ate) > new Date());
-      const emTeste = !m.isento && m.teste_ate && new Date(m.teste_ate) > new Date() && m.acesso_ate && new Date(m.acesso_ate) > new Date() && new Date(m.acesso_ate) <= new Date(new Date(m.teste_ate).getTime() + 60000);
-      const situ = ADM.has(m.id) ? '🛡️ admin' : m.isento ? '👑 isento (sem mensalidade)' :
-        emTeste ? '🎁 teste grátis até ' + new Date(m.acesso_ate).toLocaleDateString('pt-BR') : (m.acesso_ate ? (ativo ? 'acesso até ' : 'venceu em ') + new Date(m.acesso_ate).toLocaleDateString('pt-BR') : 'sem assinatura');
-      info.append(a, novoEl('div', 'suave', formacao(m) + ' · ' + m.cidade + '/' + m.uf + ' · ' + m.status + ' · ' + situ));
-      const bt = novoEl('div', 'botoes');
-      const botao = (t, cls, acao) => { const b = novoEl('button', cls, t); b.type = 'button'; b.addEventListener('click', async () => { b.disabled = true; const r = await acao(); if (r === false) { b.disabled = false; return; } carregarMembros(); }); bt.appendChild(b); };
+      const linha = novoEl('div', 'pessoa membro');
+      const ehAdm = ADM.has(m.id);
+      const agora = new Date();
+      const ativo = m.isento || (m.acesso_ate && new Date(m.acesso_ate) > agora);
+      const emTeste = !m.isento && m.teste_ate && new Date(m.teste_ate) > agora && m.acesso_ate && new Date(m.acesso_ate) > agora && new Date(m.acesso_ate) <= new Date(new Date(m.teste_ate).getTime() + 60000);
+      const situ = m.isento ? '👑 Isento, não paga mensalidade' :
+        emTeste ? '🎁 Teste grátis até ' + new Date(m.acesso_ate).toLocaleDateString('pt-BR') :
+        (m.acesso_ate ? (ativo ? 'Acesso até ' : 'Venceu em ') + new Date(m.acesso_ate).toLocaleDateString('pt-BR') : 'Sem assinatura');
+      const ROT = { aprovado: 'Aprovado', pendente: 'Aguardando verificação', suspenso: 'Suspenso', banido: 'Banido' };
+
+      // cabeçalho: apelido, número e situação
+      const topo = novoEl('div', 'm-topo');
+      const a = novoEl('a', 'm-nome', m.apelido); a.href = 'perfil.html?id=' + encodeURIComponent(m.id);
+      topo.append(a, novoEl('span', 'm-num', 'nº ' + m.numero), novoEl('span', 'm-status st-' + m.status, ROT[m.status] || m.status));
+      if (ehAdm) topo.append(novoEl('span', 'm-status st-admin', 'Admin'));
+      const info = novoEl('div', 'm-info');
+      info.append(topo,
+        novoEl('div', 'suave m-sub', formacao(m) + ' · ' + m.cidade + '/' + m.uf),
+        novoEl('div', 'm-acesso' + (!ativo && m.acesso_ate ? ' venceu' : ''), situ));
+
+      const barra = novoEl('div', 'm-barra');
+      const mais = novoEl('div', 'm-mais oculto');
+      const btn = (t, cls, acao, onde) => {
+        const b = novoEl('button', cls, t); b.type = 'button';
+        b.addEventListener('click', async () => { b.disabled = true; const r = await acao(); if (r === false) { b.disabled = false; return; } carregarMembros(); });
+        (onde || mais).appendChild(b); return b;
+      };
       const rpc = async (isento, dias) => { const { error: e } = await sb.rpc('admin_definir_acesso', { p_id: m.id, p_isento: isento, p_somar_dias: dias }); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); };
       const status = async (st) => { const { error: e } = await sb.from('perfis').update({ status: st }).eq('id', m.id); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); };
       const confirmar = (texto) => { if (linha.dataset.confirma === texto) return true; linha.dataset.confirma = texto; toast(texto); setTimeout(() => delete linha.dataset.confirma, 5000); return false; };
       const admin = async (sim) => { const { error: e } = await sb.rpc('admin_definir_admin', { p_id: m.id, p_admin: sim }); toast(e ? 'Erro: ' + e.message : (sim ? m.apelido + ' agora é admin ✓' : 'Admin removido ✓')); };
-      if (!ADM.has(m.id)) botao(m.isento ? 'Voltar a cobrar' : '👑 Isentar mensalidade', m.isento ? '' : 'sim', () => rpc(!m.isento, 0));
-      if (m.status === 'aprovado' && !ADM.has(m.id)) botao('🛡️ Tornar admin', '', async () => {
+
+      // botões do dia a dia
+      if (!ehAdm) btn(m.isento ? 'Voltar a cobrar' : 'Isentar mensalidade', m.isento ? '' : 'sim', () => rpc(!m.isento, 0), barra);
+      const bMais = novoEl('button', 'm-abrir', 'Gerenciar'); bMais.type = 'button'; bMais.setAttribute('aria-expanded', 'false');
+      bMais.addEventListener('click', () => { const abre = mais.classList.toggle('oculto') === false; bMais.setAttribute('aria-expanded', abre ? 'true' : 'false'); bMais.textContent = abre ? 'Fechar' : 'Gerenciar'; });
+      barra.appendChild(bMais);
+
+      // painel "Gerenciar"
+      const grupo = novoEl('div', 'm-grupo');
+      mais.appendChild(grupo);
+      const noGrupo = (t, cls, acao) => btn(t, cls, acao, grupo);
+      noGrupo('+30 dias grátis', '', () => rpc(null, 30));
+      noGrupo('−30 dias', '', () => rpc(null, -30));
+      if (m.status === 'aprovado') noGrupo('Suspender', '', () => status('suspenso'));
+      if (m.status === 'suspenso') noGrupo('Reativar', 'sim', () => status('aprovado'));
+      if (m.status === 'aprovado' && !ehAdm) noGrupo('Tornar admin', '', async () => {
         if (!confirmar('Admin vê tudo, inclusive álbuns privados e conversas. Toque de novo para confirmar.')) return false; await admin(true); });
-      if (ADM.has(m.id) && m.id !== eu.id && m.id !== dono) botao('Tirar admin', 'nao', async () => {
+      if (ehAdm && m.id !== eu.id && m.id !== dono) noGrupo('Tirar admin', 'nao', async () => {
         if (!confirmar('Toque de novo em Tirar admin para confirmar.')) return false; await admin(false); });
-      botao('🎁 +30 dias grátis', '', () => rpc(null, 30));
-      botao('−30 dias', '', () => rpc(null, -30));
-      if (m.status === 'aprovado') botao('Suspender', '', () => status('suspenso'));
-      if (m.status === 'suspenso') botao('Reativar', 'sim', () => status('aprovado'));
-      if (!ADM.has(m.id)) botao(m.status === 'banido' ? '🗑️ Apagar tudo' : '🚫 Banir e apagar tudo', 'nao', async () => {
-        if (!confirmar(AVISO_BANIR)) return false;
-        const erro = await excluirConta(m.id);
-        toast(erro ? 'Erro: ' + erro : m.apelido + ' foi banido e tudo foi apagado ✓');
-      });
-      linha.append(info, bt); $('mLista').appendChild(linha);
+
+      // excluir conta (o número fica inativo)
+      if (!ehAdm) {
+        const perigo = novoEl('div', 'm-perigo');
+        perigo.appendChild(novoEl('p', 'suave', 'Excluir apaga o perfil, as fotos e as conversas de ' + m.apelido + '. O nº ' + m.numero + ' fica inativo para sempre e ninguém mais usa esse número no site. O e-mail e o apelido ficam livres.'));
+        const bEx = novoEl('button', 'nao', 'Excluir conta'); bEx.type = 'button';
+        const conf = novoEl('div', 'm-conf oculto');
+        conf.appendChild(novoEl('p', null, 'Excluir ' + m.apelido + ' (nº ' + m.numero + ') de vez? Não dá para desfazer.'));
+        const bNao = novoEl('button', '', 'Cancelar'); bNao.type = 'button';
+        const bSim = novoEl('button', 'nao', 'Sim, excluir'); bSim.type = 'button';
+        bEx.addEventListener('click', () => { conf.classList.remove('oculto'); bEx.classList.add('oculto'); });
+        bNao.addEventListener('click', () => { conf.classList.add('oculto'); bEx.classList.remove('oculto'); });
+        bSim.addEventListener('click', async () => {
+          bSim.disabled = true; bNao.disabled = true;
+          const erro = await excluirConta(m.id);
+          toast(erro ? 'Erro: ' + erro : 'Conta excluída ✓ O nº ' + m.numero + ' ficou inativo.');
+          if (erro) { bSim.disabled = false; bNao.disabled = false; return; }
+          carregarMembros();
+        });
+        const acoesConf = novoEl('div', 'm-conf-botoes'); acoesConf.append(bNao, bSim); conf.appendChild(acoesConf);
+        perigo.append(bEx, conf); mais.appendChild(perigo);
+      }
+      linha.append(info, barra, mais); $('mLista').appendChild(linha);
     });
   }
 
