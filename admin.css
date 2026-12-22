@@ -179,3 +179,16 @@ body.adm .plano-linha .f-sec-btn{width:100%}
 /* influenciador */
 body.adm .f-inf{display:grid;gap:10px}
 body.adm .f-inf .plano-campo input{width:100%}
+
+/* influenciadores */
+body.adm #iLista{margin:8px -16px 0;border-top:1px solid var(--linha)}
+@media (min-width:640px){body.adm #iLista{margin-left:0;margin-right:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden}}
+body.adm .mes-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+body.adm .mes-nav b{font:700 1.05rem "Bitter",Georgia,serif}body.adm .mes-nav b::first-letter{text-transform:uppercase}
+body.adm .mes-nav button{width:48px;height:44px;background:none;border:1px solid var(--linha);border-radius:8px;color:var(--texto);font-size:1.4rem;cursor:pointer}
+body.adm .mes-nav button:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+body.adm .i-total{font:700 1.15rem "Bitter",Georgia,serif;color:var(--marca2)}
+body.adm .mrow-valor{font:700 1.05rem "Bitter",Georgia,serif;color:var(--texto)}
+body.adm .f-pag{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}
+body.adm .f-pag .f-sec-btn{min-height:40px;padding:0 12px;font-size:.85rem;flex:0 0 auto}
+body.adm .f-pag.estornada b{text-decoration:line-through;color:var(--suave)}

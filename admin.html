@@ -9,7 +9,7 @@
 <title>Administração</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
-<link rel="stylesheet" href="admin.css?v=1.7">
+<link rel="stylesheet" href="admin.css?v=1.8">
 </head>
 <body class="adm">
 
@@ -28,6 +28,7 @@
       <button type="button" data-aba="planos">Planos</button>
       <button type="button" data-aba="destaques">Destaques</button>
       <button type="button" data-aba="lugares">Lugares</button>
+      <button type="button" data-aba="influenciadores">Influenciadores</button>
       <button type="button" data-aba="denuncias">Denúncias <span class="bolinha" id="denPend" style="position:static;display:inline-block"></span></button>
       <button type="button" data-aba="suporte" style="position:relative">Suporte <span class="bolinha" id="supPend" style="position:static;display:inline-block"></span></button>
     </div>
@@ -148,6 +149,24 @@
       </div>
     </div>
 
+    <!-- INFLUENCIADORES -->
+    <div class="oculto" id="abaInfl">
+      <div class="cartao">
+        <h1>Influenciadores</h1>
+        <p class="suave">Comissão sobre o valor líquido dos pagamentos de quem cada influenciador convidou. Toque em um nome para ver os pagamentos, copiar o Pix e marcar como pago.</p>
+        <div class="mes-nav"><button type="button" id="iAnt" aria-label="Mês anterior">‹</button><b id="iMes"></b><button type="button" id="iProx" aria-label="Próximo mês">›</button></div>
+        <div class="i-total" id="iTotal"></div>
+      </div>
+      <div class="lista-pessoas" id="iLista"></div>
+      <details class="regras">
+        <summary>Taxa do Google</summary>
+        <div class="regras-corpo">
+          <p class="suave">Porcentagem que o Google fica de cada pagamento. O líquido é o valor pago menos essa taxa. Confira no relatório de ganhos do Play Console.</p>
+          <div class="f-juntar"><input type="number" id="iTaxa" min="0" max="99" step="0.5" aria-label="Taxa do Google em %"><button type="button" class="f-sec-btn" id="iTaxaSalvar">Salvar taxa</button></div>
+        </div>
+      </details>
+    </div>
+
     <!-- EVENTOS -->
     <div class="oculto" id="abaEventos">
       <div class="cartao">
@@ -230,11 +249,11 @@
   </div>
 </div>
 
-<footer>admin.html v3.11</footer>
+<footer>admin.html v3.12</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="base.js?v=4.9"></script>
-<script src="admin.js?v=2.27"></script>
+<script src="admin.js?v=2.28"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   $('painel').classList.remove('oculto');
 
   // ---------- Abas ----------
-  const ABAS = { verif: 'abaVerif', eventos: 'abaEventos', membros: 'abaMembros', emails: 'abaEmails', planos: 'abaPlanos', destaques: 'abaDestaques', lugares: 'abaLugares', suporte: 'abaSuporte', denuncias: 'abaDenuncias' };
+  const ABAS = { verif: 'abaVerif', eventos: 'abaEventos', membros: 'abaMembros', emails: 'abaEmails', planos: 'abaPlanos', destaques: 'abaDestaques', lugares: 'abaLugares', suporte: 'abaSuporte', influenciadores: 'abaInfl', denuncias: 'abaDenuncias' };
   document.querySelectorAll('#abasAdmin button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#abasAdmin button').forEach(x => x.classList.toggle('sel', x === b));
     Object.entries(ABAS).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== b.dataset.aba));
@@ -23,6 +23,7 @@
     if (b.dataset.aba === 'eventos') carregarEventos();
     if (b.dataset.aba === 'lugares') carregarLugares();
     if (b.dataset.aba === 'suporte') carregarSuporte();
+    if (b.dataset.aba === 'influenciadores') carregarInfluenciadores();
     if (b.dataset.aba === 'denuncias') carregarDenuncias();
   }));
   // E-mail ao membro depois da análise da verificação (função "avisar" no Supabase)
@@ -248,6 +249,85 @@
         }
       }
     });
+  }
+
+
+  // ---------- Influenciadores: fechamento do mês ----------
+  let mesInfl = new Date(); mesInfl.setDate(1);
+  const mesISO = () => mesInfl.getFullYear() + '-' + String(mesInfl.getMonth() + 1).padStart(2, '0') + '-01';
+  const mesTxt = () => mesInfl.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+  $('iAnt').addEventListener('click', () => { mesInfl.setMonth(mesInfl.getMonth() - 1); carregarInfluenciadores(); });
+  $('iProx').addEventListener('click', () => { mesInfl.setMonth(mesInfl.getMonth() + 1); carregarInfluenciadores(); });
+  $('iTaxaSalvar').addEventListener('click', async () => {
+    const t = Number($('iTaxa').value);
+    if (!(t >= 0 && t < 100)) { toast('A taxa vai de 0 a 99%.'); return; }
+    const { error } = await sb.rpc('admin_taxa_google', { p_taxa: t });
+    toast(error ? 'Erro: ' + error.message : 'Taxa salva ✓'); if (!error) carregarInfluenciadores();
+  });
+  async function carregarInfluenciadores() {
+    $('iMes').textContent = mesTxt();
+    const box = $('iLista'); box.innerHTML = '';
+    const { data: taxa } = await sb.rpc('admin_taxa_google', { p_taxa: null });
+    if (taxa != null && document.activeElement !== $('iTaxa')) $('iTaxa').value = taxa;
+    const { data, error } = await sb.rpc('admin_comissoes', { p_mes: mesISO() });
+    if (error) { box.textContent = 'Erro: ' + error.message + ' (falta rodar o SQL das comissões no Supabase)'; $('iTotal').textContent = ''; return; }
+    if (!data.length) { box.appendChild(novoEl('p', 'suave', 'Nenhum influenciador ainda. Na aba Membros, abra a ficha de alguém e toque em "Tornar influenciador".')); $('iTotal').textContent = ''; return; }
+    const aRepassar = data.filter(x => !x.pago).reduce((t, x) => t + Number(x.comissao), 0);
+    $('iTotal').textContent = 'A repassar em ' + mesTxt() + ': ' + brl(aRepassar);
+    data.forEach(x => {
+      const linha = novoEl('div', 'mrow ' + (x.pago ? 'st-aprovado' : Number(x.comissao) > 0 ? 'st-pendente' : 'st-neutro')); linha.tabIndex = 0; linha.setAttribute('role', 'button');
+      const esq = novoEl('div', 'mrow-esq');
+      const nome = novoEl('div', 'mrow-nome'); nome.append(novoEl('b', null, x.apelido), novoEl('span', 'mrow-num', 'nº ' + x.numero));
+      esq.append(nome, novoEl('div', 'mrow-sub', x.indicados + ' convidados · ' + x.pagantes + ' pagaram · ' + x.comissao_pct + '%'));
+      const dir = novoEl('div', 'mrow-dir');
+      dir.append(novoEl('div', 'mrow-valor', brl(x.pago ? x.valor_pago : x.comissao)), novoEl('div', 'mrow-acesso' + (x.pago ? ' isento' : ''), x.pago ? 'Pago' : 'A repassar'));
+      linha.append(esq, dir, novoEl('span', 'mrow-seta', '›'));
+      const abre = () => fichaInfluenciador(x);
+      linha.addEventListener('click', abre);
+      linha.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
+      box.appendChild(linha);
+    });
+  }
+  async function fichaInfluenciador(x) {
+    const fechar = fichaAbrir(x.apelido, 'nº ' + x.numero + ' · ' + mesTxt());
+    const corpo = $('fCorpo'); corpo.innerHTML = '';
+    const dados = novoEl('dl', 'f-dados');
+    [['Convidados aprovados', String(x.indicados)], ['Pagaram no mês', x.pagantes + ' pessoa(s), ' + x.vendas + ' pagamento(s)'], ['Total pago', brl(x.bruto)],
+     ['Líquido (sem taxa do Google)', brl(x.liquido)], ['Comissão ' + x.comissao_pct + '%', brl(x.comissao)], ['Chave Pix', x.chave_pix || 'não informada']]
+      .forEach(([k, v]) => dados.append(novoEl('dt', null, k), novoEl('dd', null, v)));
+    corpo.appendChild(dados);
+    const sec = (t) => { const e = novoEl('div', 'f-sec'); e.appendChild(novoEl('h3', null, t)); corpo.appendChild(e); return e; };
+    const sA = sec('Repasse');
+    const btn = (p, t, d, acao) => { const b = novoEl('button', 'f-item'); b.type = 'button'; b.append(novoEl('span', 'f-t', t), novoEl('span', 'f-d', d)); b.addEventListener('click', acao); p.appendChild(b); return b; };
+    if (x.chave_pix) btn(sA, 'Copiar chave Pix', x.chave_pix, async () => { try { await navigator.clipboard.writeText(x.chave_pix); toast('Pix copiado ✓'); } catch (e) { toast('Selecione e copie: ' + x.chave_pix); } });
+    const resumo = 'Olá, ' + x.apelido + '! Em ' + mesTxt() + ' ' + x.pagantes + ' pessoa(s) que você convidou assinaram a Comunidade. Sua comissão de ' + x.comissao_pct + '% foi ' + brl(x.comissao) + '.';
+    btn(sA, 'Copiar resumo para enviar', 'Texto pronto para mandar ao influenciador', async () => { try { await navigator.clipboard.writeText(resumo); toast('Resumo copiado ✓'); } catch (e) { toast('Não consegui copiar.'); } });
+    if (!x.pago) btn(sA, 'Marcar como pago ' + brl(x.comissao), 'Guarda no histórico de ' + mesTxt(), async () => {
+      const { error } = await sb.rpc('admin_pagar_comissao', { p_infl: x.influenciador, p_mes: mesISO(), p_valor: x.comissao, p_pago: true });
+      toast(error ? 'Erro: ' + error.message : 'Marcado como pago ✓'); if (!error) { fechar(); carregarInfluenciadores(); }
+    });
+    else btn(sA, 'Desfazer "pago"', 'Pago em ' + new Date(x.pago_em).toLocaleDateString('pt-BR') + ': ' + brl(x.valor_pago), async () => {
+      const { error } = await sb.rpc('admin_pagar_comissao', { p_infl: x.influenciador, p_mes: mesISO(), p_valor: 0, p_pago: false });
+      toast(error ? 'Erro: ' + error.message : 'Voltou para "a repassar"'); if (!error) { fechar(); carregarInfluenciadores(); }
+    });
+    const sP = sec('Pagamentos do mês');
+    const { data: det, error: ed } = await sb.rpc('admin_comissao_detalhe', { p_infl: x.influenciador, p_mes: mesISO() });
+    if (ed) { sP.appendChild(novoEl('p', 'f-nota', 'Erro: ' + ed.message)); return; }
+    if (!det.length) { sP.appendChild(novoEl('p', 'f-nota', 'Nenhum pagamento dos convidados neste mês.')); return; }
+    det.forEach(d => {
+      const l = novoEl('div', 'f-pag' + (d.estornada ? ' estornada' : ''));
+      const t = novoEl('div'); t.append(novoEl('b', null, d.apelido + ' · nº ' + d.numero), novoEl('div', 'suave', d.dias + ' dias · ' + brl(d.valor) + ' · ' + new Date(d.criado_em).toLocaleDateString('pt-BR') + (d.estornada ? ' · estornado' : '')));
+      const b = novoEl('button', 'f-sec-btn', d.estornada ? 'Desfazer' : 'Estornou?'); b.type = 'button';
+      b.addEventListener('click', async () => {
+        if (!d.estornada && !confirm_(b)) return;
+        const { error } = await sb.rpc('admin_estornar_compra', { p_token: d.token, p_sim: !d.estornada });
+        toast(error ? 'Erro: ' + error.message : d.estornada ? 'Pagamento voltou a contar ✓' : 'Pagamento marcado como estornado: não gera comissão ✓');
+        if (!error) { fechar(); carregarInfluenciadores(); }
+      });
+      l.append(t, b); sP.appendChild(l);
+    });
+    function confirm_(b) { if (b.dataset.c) return true; b.dataset.c = '1'; b.textContent = 'Confirmar'; setTimeout(() => { delete b.dataset.c; b.textContent = 'Estornou?'; }, 4000); return false; }
   }
 
   // ---------- E-mails (todas as contas) ----------
