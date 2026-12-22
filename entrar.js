@@ -289,6 +289,13 @@
   const hojeISO = new Date().toISOString().slice(0, 10);
   const menos = (anos) => { const d = new Date(); d.setFullYear(d.getFullYear() - anos); return d.toISOString().slice(0, 10); };
   ['cNasc1', 'cNasc2'].forEach(id => { $(id).max = menos(18); $(id).min = menos(100); });
+  function signoDe(iso) {
+    const m = Number(iso.slice(5, 7)), d = Number(iso.slice(8, 10)), v = m * 100 + d;
+    const t = [[120, 'Capricórnio'], [219, 'Aquário'], [320, 'Peixes'], [420, 'Áries'], [520, 'Touro'], [620, 'Gêmeos'],
+               [722, 'Câncer'], [822, 'Leão'], [922, 'Virgem'], [1022, 'Libra'], [1121, 'Escorpião'], [1221, 'Sagitário'], [1231, 'Capricórnio']];
+    for (const [lim, nome] of t) if (v <= lim) return nome;
+    return '';
+  }
   function conferirNascimento(id, dica) {
     const v = $(id).value, d = $(dica);
     if (!v) { d.textContent = ''; d.className = 'dica'; return true; }
@@ -297,7 +304,7 @@
     if (i < 0 || v > hojeISO) txt = '✗ Data no futuro. Confira o ano (ex.: 1985).';
     else if (i < 18) txt = '✗ Só maiores de 18 anos podem entrar na Comunidade.';
     else if (i > 100) txt = '✗ Ano inválido. Confira a data.';
-    else { txt = '✓ ' + i + ' anos'; ok = true; }
+    else { txt = '✓ ' + i + ' anos · Signo de ' + signoDe(v); ok = true; }
     d.textContent = txt; d.className = 'dica ' + (ok ? 'ok' : 'ruim');
     return ok;
   }
@@ -401,4 +408,6 @@
     if (saiu || (ficouInativo() && lerLS('cl_codigo_aparelho') !== '1')) { sb.auth.signOut({ scope: 'local' }); return; }
     encaminhar();
   });
+  // Teclado: Enter ou espaço marcam o tipo de perfil e as etiquetas de "procuram"
+  document.querySelectorAll('#tipos .tipo, #procura .chip').forEach(e => e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e.click(); } }));
 })();
