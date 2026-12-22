@@ -150,8 +150,8 @@
       const ativo = m.isento || (m.acesso_ate && new Date(m.acesso_ate) > agora);
       const emTeste = !m.isento && m.teste_ate && new Date(m.teste_ate) > agora && m.acesso_ate && new Date(m.acesso_ate) > agora && new Date(m.acesso_ate) <= new Date(new Date(m.teste_ate).getTime() + 60000);
       const dt = (d) => new Date(d).toLocaleDateString('pt-BR');
-      const curto = m.isento ? 'Isento' : emTeste ? 'Teste até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Até ' : 'Venceu ') + dt(m.acesso_ate) : 'Sem plano';
-      const longo = m.isento ? 'Isento, não paga mensalidade' : emTeste ? 'Teste grátis até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Acesso até ' : 'Venceu em ') + dt(m.acesso_ate) : 'Sem assinatura';
+      const curto = ehAdm ? 'Admin, sem mensalidade' : m.isento ? 'Isento' : emTeste ? 'Teste até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Até ' : 'Venceu ') + dt(m.acesso_ate) : 'Sem plano';
+      const longo = ehAdm ? 'Admin: não paga mensalidade, a data de vencimento não vale' : m.isento ? 'Isento, não paga mensalidade' : emTeste ? 'Teste grátis até ' + dt(m.acesso_ate) : m.acesso_ate ? (ativo ? 'Acesso até ' : 'Venceu em ') + dt(m.acesso_ate) : 'Sem assinatura';
       const ROT = { aprovado: 'Aprovado', pendente: 'Aguardando verificação', suspenso: 'Suspenso', banido: 'Banido' };
       const tipoTxt = formacao(m);
 
@@ -163,7 +163,7 @@
       if (ehAdm) nome.appendChild(novoEl('span', 'mrow-tag', 'admin'));
       esq.append(nome, novoEl('div', 'mrow-sub', tipoTxt + ' · ' + m.cidade + '/' + m.uf));
       const dir = novoEl('div', 'mrow-dir');
-      dir.append(novoEl('div', 'mrow-acesso' + (!ativo && m.acesso_ate ? ' venceu' : m.isento ? ' isento' : ''), curto));
+      dir.append(novoEl('div', 'mrow-acesso' + (ehAdm ? ' isento' : !ativo && m.acesso_ate ? ' venceu' : m.isento ? ' isento' : ''), curto));
       if (m.status === 'pendente') {
         const bv = novoEl('button', 'mrow-verificar', 'Verificar agora'); bv.type = 'button';
         bv.addEventListener('click', (ev) => { ev.stopPropagation(); irParaVerificacao(m.id); });
@@ -201,10 +201,10 @@
           bV.addEventListener('click', () => { fecharFicha(); irParaVerificacao(m.id); });
           sV.appendChild(bV);
         }
-        const sMens = secao('Mensalidade');
+        const sMens = ehAdm ? null : secao('Mensalidade');
         if (!ehAdm) item(sMens, m.isento ? 'Voltar a cobrar' : 'Isentar mensalidade', m.isento ? 'Passa a pagar de novo' : 'Acesso livre, sem cobrança', () => rpc(!m.isento, 0));
-        item(sMens, 'Dar 30 dias grátis', 'Soma 30 dias ao acesso', () => rpc(null, 30));
-        item(sMens, 'Tirar 30 dias', 'Diminui 30 dias do acesso', () => rpc(null, -30));
+        if (!ehAdm) item(sMens, 'Dar 30 dias grátis', 'Soma 30 dias ao acesso', () => rpc(null, 30));
+        if (!ehAdm) item(sMens, 'Tirar 30 dias', 'Diminui 30 dias do acesso', () => rpc(null, -30));
         const sConta = secao('Conta');
         const lk = novoEl('a', 'f-item', ''); lk.href = 'perfil.html?id=' + encodeURIComponent(m.id); lk.append(novoEl('span', 'f-t', 'Ver perfil'), novoEl('span', 'f-d', 'Abre a página do membro')); sConta.appendChild(lk);
         if (m.status === 'aprovado') item(sConta, 'Suspender', 'Bloqueia o acesso, sem apagar nada', () => status('suspenso'));
