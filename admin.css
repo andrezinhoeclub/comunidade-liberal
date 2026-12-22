@@ -11,9 +11,9 @@ body.adm #painel>.titulo-secao{background:none;border:0;border-radius:0;text-ali
 body.adm #abaEventos>.titulo-secao{background:none;border:0;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;color:var(--texto);font:700 1.05rem "Bitter",Georgia,serif;padding:18px 0 4px}
 
 /* abas: uma linha que desliza para o lado */
-body.adm #abasAdmin{display:flex!important;grid-template-columns:none!important;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px 6px;padding:2px 16px 10px;background:none;border:0;border-radius:0;scroll-snap-type:x proximity}
+body.adm #abasAdmin{display:flex!important;grid-template-columns:none!important;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px 6px;padding:2px 16px 10px;background:none;border:0;border-radius:0;}
 body.adm #abasAdmin::-webkit-scrollbar{display:none}
-body.adm #abasAdmin button{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);border-radius:999px;background:none;color:var(--suave);padding:9px 15px;min-height:40px;font:600 .92rem "DM Sans",Inter,sans-serif;white-space:nowrap;cursor:pointer}
+body.adm #abasAdmin button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);border-radius:999px;background:none;color:var(--suave);padding:9px 15px;min-height:40px;font:600 .92rem "DM Sans",Inter,sans-serif;white-space:nowrap;cursor:pointer}
 body.adm #abasAdmin button.sel{background:var(--marca);border-color:var(--marca);color:var(--marca-txt)}
 body.adm #abasAdmin button:focus-visible,body.adm .chip:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
 body.adm #abasAdmin .bolinha{position:static!important;display:inline-block!important;margin:0;min-width:10px;height:10px;padding:0;border-radius:50%;font-size:0}
@@ -72,34 +72,84 @@ body.adm footer{margin:28px 0 0;padding:0 16px}
   body.adm #abasAdmin,body.adm .chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 }
 
-/* ---- Membros: linha com cabeçalho, botão principal e painel "Gerenciar" ---- */
-body.adm .pessoa.membro{display:block;padding:16px 0}
-body.adm .m-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-body.adm .m-nome{font:700 1.08rem "Bitter",Georgia,serif;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
-body.adm .m-num{font-size:.8rem;color:var(--suave);border:1px solid var(--linha);border-radius:6px;padding:1px 7px}
-body.adm .m-status{font-size:.76rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--cartao2);color:var(--suave)}
-body.adm .st-aprovado{background:rgba(81,179,106,.16);color:#7fd49a}
-body.adm .st-pendente{background:rgba(240,160,32,.16);color:#f3b957}
-body.adm .st-suspenso{background:rgba(229,72,77,.16);color:#ff8a8f}
-body.adm .st-banido,body.adm .st-inativo{background:#2a2520;color:#9d907f}
-body.adm .st-admin{background:rgba(214,178,110,.2);color:var(--marca2)}
-body.adm .m-sub{margin:6px 0 0;font-size:.88rem}
-body.adm .m-acesso{font-size:.88rem;color:var(--texto);margin-top:2px}
-body.adm .m-acesso.venceu{color:#f3b957}
-body.adm .m-barra{display:flex;gap:8px;margin-top:12px}
-body.adm .m-barra button{flex:1 1 0;min-height:44px;border-radius:8px;font:600 .92rem "DM Sans",Inter,sans-serif;cursor:pointer}
-body.adm .m-abrir{background:none;border:1px solid var(--linha);color:var(--texto)}
-body.adm .m-abrir[aria-expanded=true]{border-color:var(--marca);color:var(--marca)}
-body.adm .m-mais{margin-top:12px;padding:14px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px}
-body.adm .m-grupo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-body.adm .m-grupo button{width:100%;min-height:44px}
-body.adm .m-perigo{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
-body.adm .m-perigo>p{margin:0 0 10px}
-body.adm .m-perigo>button,body.adm .m-conf-botoes button{width:100%;min-height:46px;border-radius:8px;font:700 .95rem "DM Sans",Inter,sans-serif}
-body.adm .m-perigo>button.nao{background:none;border:1px solid var(--erro);color:#ff8a8f}
-body.adm .m-conf{background:#2a1517;border:1px solid #5e2424;border-radius:10px;padding:12px}
-body.adm .m-conf p{margin:0 0 10px;color:#ffd0d2;font-weight:600}
-body.adm .m-conf-botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-body.adm .m-conf-botoes button{background:none;border:1px solid var(--linha);color:var(--texto)}
-body.adm .m-conf-botoes button.nao{background:var(--erro);border-color:var(--erro);color:#fff}
-@media (min-width:640px){body.adm .m-barra button{flex:0 0 auto;padding:0 18px}body.adm .m-grupo{grid-template-columns:repeat(4,auto);justify-content:start}}
+/* ================= v1.2: visual de ferramenta, não de cartão ================= */
+body.adm #painel>.titulo-secao{font-size:1.15rem;font-weight:700;padding:16px 0 10px}
+/* abas: texto com sublinhado, em uma linha que desliza */
+body.adm #abasAdmin{gap:22px;border-bottom:1px solid var(--linha);padding:0 16px;margin:0 -16px 12px}
+body.adm #abasAdmin button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 0 9px;min-height:44px;color:var(--suave);font-size:.95rem;margin-bottom:-1px}
+body.adm #abasAdmin button.sel{background:none;color:var(--texto);border-bottom-color:var(--marca)}
+/* filtros: etiquetas retas */
+body.adm .chip{border-radius:6px}
+body.adm .chip.sel{font-weight:700}
+@media (min-width:640px){body.adm #abasAdmin{margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
+@media (max-width:420px){body.adm #abasAdmin{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}
+
+/* lista de membros: linhas compactas */
+body.adm #mLista{margin:8px -16px 0;border-top:1px solid var(--linha)}
+body.adm .mrow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:10px;padding:11px 14px 11px 17px;min-height:64px;border-bottom:1px solid var(--linha);cursor:pointer}
+body.adm .mrow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--linha)}
+body.adm .mrow.st-aprovado::before{background:#3f9a59}
+body.adm .mrow.st-pendente::before{background:#e0a030}
+body.adm .mrow.st-suspenso::before{background:#e5484d}
+body.adm .mrow.st-banido::before,body.adm .mrow.st-inativo::before{background:#4a4032}
+body.adm .mrow.st-inativo{cursor:default;opacity:.8}
+body.adm .mrow:hover{background:var(--cartao)}
+body.adm .mrow:focus-visible{outline:2px solid var(--marca2);outline-offset:-2px}
+body.adm .mrow-nome{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+body.adm .mrow-nome b{font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+body.adm .mrow-num{font-size:.8rem;color:var(--suave)}
+body.adm .mrow-tag{font-size:.72rem;font-weight:700;color:var(--marca2);border:1px solid var(--marca);border-radius:4px;padding:0 5px}
+body.adm .mrow-sub{font-size:.85rem;color:var(--suave);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.adm .mrow-dir{text-align:right;font-size:.82rem;line-height:1.35}
+body.adm .mrow-acesso{color:var(--suave);white-space:nowrap}
+body.adm .mrow-acesso.venceu{color:#f3b957;font-weight:600}
+body.adm .mrow-acesso.isento{color:var(--marca)}
+body.adm .mrow-st{color:var(--texto);font-weight:600}
+body.adm .mrow-seta{color:var(--suave);font-size:1.3rem;line-height:1}
+@media (min-width:640px){body.adm #mLista{margin-left:0;margin-right:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden}}
+
+/* ficha do membro */
+body.ficha-aberta{overflow:hidden}
+body.adm .ficha{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+body.adm .ficha-fundo{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+body.adm .ficha-corpo{position:relative;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#14110d;border-top:1px solid var(--linha);border-radius:14px 14px 0 0;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+body.adm .ficha-topo{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#14110d;padding:16px 0 12px;border-bottom:1px solid var(--linha);z-index:1}
+body.adm .ficha-topo h2{margin:0;font-size:1.25rem}
+body.adm .ficha-topo .suave{margin:2px 0 0;font-size:.85rem}
+body.adm .ficha-fechar{flex:0 0 auto;min-height:44px;padding:0 14px;background:none;border:1px solid var(--linha);border-radius:8px;color:var(--texto);font:600 .9rem "DM Sans",sans-serif;cursor:pointer}
+body.adm .f-dados{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 4px;font-size:.92rem}
+body.adm .f-dados dt{color:var(--suave)} body.adm .f-dados dd{margin:0}
+body.adm .f-sec{margin-top:18px}
+body.adm .f-sec h3{margin:0 0 4px;font:700 .85rem "DM Sans",sans-serif;color:var(--suave)}
+body.adm .f-item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:8px 0;background:none;border:0;border-bottom:1px solid var(--linha);color:var(--texto);text-align:left;font:inherit;text-decoration:none;cursor:pointer}
+body.adm .f-t{font-weight:600;font-size:.98rem}
+body.adm .f-d{font-size:.8rem;color:var(--suave);text-align:right;max-width:48%}
+body.adm .f-item:disabled{opacity:.5}
+body.adm .f-item:focus-visible,body.adm .ficha-fechar:focus-visible,body.adm .f-excluir:focus-visible,body.adm .f-cancelar:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+body.adm .f-perigo{margin-top:26px;padding-top:16px;border-top:2px solid #5e2424}
+body.adm .f-perigo h3{color:#ff8a8f}
+body.adm .f-perigo>p{font-size:.86rem;color:var(--suave);margin:0 0 12px;line-height:1.5}
+body.adm .f-excluir,body.adm .f-cancelar{width:100%;min-height:48px;border-radius:8px;font:700 .95rem "DM Sans",sans-serif;cursor:pointer}
+body.adm .f-excluir{background:#e5484d;border:0;color:#fff}
+body.adm .f-cancelar{background:none;border:1px solid var(--linha);color:var(--texto)}
+body.adm .f-conf p{margin:0 0 10px;font-weight:700;color:#ffd0d2}
+body.adm .f-par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:640px){body.adm .ficha{align-items:stretch;justify-content:flex-end}body.adm .ficha-corpo{max-width:440px;max-height:none;height:100%;border-radius:0;border-left:1px solid var(--linha);border-top:0}}
+
+/* regras da comunidade: recolhidas, abaixo da lista */
+body.adm details.regras{border-top:1px solid var(--linha);margin-top:0}
+body.adm details.regras:last-of-type{border-bottom:1px solid var(--linha)}
+body.adm details.regras summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px;font:700 1rem "Bitter",Georgia,serif}
+body.adm details.regras summary::-webkit-details-marker{display:none}
+body.adm details.regras summary::after{content:"+";font:400 1.5rem "DM Sans",sans-serif;color:var(--suave)}
+body.adm details.regras[open] summary::after{content:"–"}
+body.adm details.regras summary:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+body.adm .regras-corpo{padding:0 0 18px}
+body.adm #abaMembros>.cartao{padding-bottom:4px}
+
+/* atalho para verificar quem está aguardando */
+body.adm .mrow-verificar{min-height:34px;padding:0 12px;border:1px solid var(--marca);border-radius:6px;background:rgba(214,178,110,.12);color:var(--marca2);font:700 .82rem "DM Sans",sans-serif;cursor:pointer;margin-top:4px}
+body.adm .mrow-verificar:hover{background:var(--marca);color:var(--marca-txt)}
+body.adm .mrow-verificar:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+body.adm .f-destaque{border:1px solid var(--marca);border-radius:8px;padding:8px 12px;background:rgba(214,178,110,.1)}
+body.adm #lista .cartao.destaque-verif{border-color:var(--marca);box-shadow:0 0 0 2px var(--marca)}

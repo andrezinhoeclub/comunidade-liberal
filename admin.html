@@ -9,7 +9,7 @@
 <title>Administração</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
-<link rel="stylesheet" href="admin.css?v=1.1">
+<link rel="stylesheet" href="admin.css?v=1.4">
 </head>
 <body class="adm">
 
@@ -78,29 +78,7 @@
     <!-- MEMBROS -->
     <div class="oculto" id="abaMembros">
       <div class="cartao">
-        <h2 style="margin:0 0 6px">Entrada de novos membros</h2>
-        <p class="suave" style="margin:0 0 8px">Aberto: qualquer pessoa cria conta pelo site. Fechado: só entra quem receber convite por e-mail. Nos dois casos a verificação é obrigatória.</p>
-        <div class="chips" id="cadAberto">
-          <div class="chip" data-v="true">🟢 Cadastro aberto</div>
-          <div class="chip" data-v="false">🔒 Só por convite</div>
-        </div>
-        <div class="linha-acoes"><a class="btn secundario" href="convidar.html">✉️ Convidar alguém agora</a></div>
-      </div>
-      <div class="cartao">
-        <h2 style="margin:0 0 6px">Segurança do login</h2>
-        <p class="suave" style="margin:0 0 8px">Quantos aparelhos cada tipo de perfil pode deixar conectados ao mesmo tempo (ao entrar num novo, o mais antigo sai) e depois de quanto tempo sem usar o app pede login e senha de novo.</p>
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-          <label>Solteiro <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteiro"></label>
-          <label>Solteira <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteira"></label>
-          <label>Casal <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgCasal"></label>
-          <label>Fórum: respostas p/ criar tópico <input style="width:100%;box-sizing:border-box" type="number" min="0" max="200" id="sgForum"></label>
-          <label>Minutos sem uso <input style="width:100%;box-sizing:border-box" type="number" min="5" max="1440" step="5" id="sgInativo"></label>
-        </div>
-        <div class="linha-acoes"><button class="btn" type="button" id="sgSalvar">Salvar regras</button></div>
-      </div>
-      <div class="cartao">
-        <h1>Membros</h1>
-        <p class="suave">Busque pelo apelido. Aqui você <b>isenta da mensalidade</b>, soma dias de acesso, escolhe quem é <b>admin</b>, suspende ou bane. Todo membro novo ganha 7 dias de acesso completo depois de aprovado; depois, quem não paga usa só 5 minutos por dia.</p>
+        <p class="suave">Toque em um membro para abrir a ficha: mensalidade, suspensão, admin e exclusão.</p>
         <input type="search" id="mBusca" placeholder="Apelido ou nº do membro…" maxlength="24">
         <div class="chips" style="margin-top:8px" id="mFiltro">
           <div class="chip sel" data-f="">Todos</div>
@@ -112,6 +90,33 @@
         </div>
       </div>
       <div class="lista-pessoas" id="mLista"></div>
+      <details class="regras">
+        <summary>Entrada de novos membros</summary>
+        <div class="regras-corpo">
+        
+        <p class="suave" style="margin:0 0 8px">Aberto: qualquer pessoa cria conta pelo site. Fechado: só entra quem receber convite por e-mail. Nos dois casos a verificação é obrigatória.</p>
+        <div class="chips" id="cadAberto">
+          <div class="chip" data-v="true">🟢 Cadastro aberto</div>
+          <div class="chip" data-v="false">🔒 Só por convite</div>
+        </div>
+        <div class="linha-acoes"><a class="btn secundario" href="convidar.html">✉️ Convidar alguém agora</a></div>
+      </div>
+      </details>
+      <details class="regras">
+        <summary>Segurança do login</summary>
+        <div class="regras-corpo">
+        
+        <p class="suave" style="margin:0 0 8px">Quantos aparelhos cada tipo de perfil pode deixar conectados ao mesmo tempo (ao entrar num novo, o mais antigo sai) e depois de quanto tempo sem usar o app pede login e senha de novo.</p>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+          <label>Solteiro <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteiro"></label>
+          <label>Solteira <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgSolteira"></label>
+          <label>Casal <input style="width:100%;box-sizing:border-box" type="number" min="1" max="5" id="sgCasal"></label>
+          <label>Fórum: respostas p/ criar tópico <input style="width:100%;box-sizing:border-box" type="number" min="0" max="200" id="sgForum"></label>
+          <label>Minutos sem uso <input style="width:100%;box-sizing:border-box" type="number" min="5" max="1440" step="5" id="sgInativo"></label>
+        </div>
+        <div class="linha-acoes"><button class="btn" type="button" id="sgSalvar">Salvar regras</button></div>
+      </div>
+      </details>
     </div>
 
     <!-- E-MAILS (todas as contas) -->
@@ -219,11 +224,22 @@
   </div>
 </template>
 
-<footer>admin.html v3.1</footer>
+<div id="ficha" class="ficha oculto" role="dialog" aria-modal="true" aria-labelledby="fTitulo">
+  <div class="ficha-fundo" id="fFundo"></div>
+  <div class="ficha-corpo">
+    <div class="ficha-topo">
+      <div><h2 id="fTitulo"></h2><div class="suave" id="fSub"></div></div>
+      <button type="button" id="fFechar" class="ficha-fechar">Fechar</button>
+    </div>
+    <div id="fCorpo"></div>
+  </div>
+</div>
+
+<footer>admin.html v3.4</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="base.js?v=4.9"></script>
-<script src="admin.js?v=2.18"></script>
+<script src="admin.js?v=2.20"></script>
 </body>
 </html>
