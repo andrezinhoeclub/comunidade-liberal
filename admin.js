@@ -542,65 +542,27 @@
     const { data } = await sb.from('planos').select('*').order('ordem');
     $('pLista').innerHTML = '';
     (data || []).forEach(p => {
-      const l = novoEl('div', 'pessoa'); l.style.flexWrap = 'wrap';
-      const nome = novoEl('input'); nome.type = 'text'; nome.value = p.nome; nome.style.maxWidth = '150px';
-      const dias = novoEl('input'); dias.type = 'number'; dias.value = p.dias; dias.style.maxWidth = '90px'; dias.title = 'dias';
-      const valor = novoEl('input'); valor.type = 'number'; valor.step = '0.01'; valor.value = p.valor; valor.style.maxWidth = '110px'; valor.title = 'valor R$';
-      const at = novoEl('label', 'suave'); const cb = novoEl('input'); cb.type = 'checkbox'; cb.checked = p.ativo; at.append(cb, ' ativo');
-      const prod = novoEl('input'); prod.type = 'text'; prod.value = p.krowk_produto || ''; prod.maxLength = 160;
-      prod.placeholder = 'Krowk: ID ou nome exato do produto'; prod.style.cssText = 'flex:1 1 100%;margin-top:6px';
-      const link = novoEl('input'); link.type = 'text'; link.inputMode = 'url'; link.value = p.link_pagamento || ''; link.maxLength = 400;
-      link.placeholder = 'Krowk: link de pagamento (https://…)'; link.style.cssText = 'flex:1 1 100%;margin-top:6px';
-      const salvar = novoEl('button', 'sim', 'Salvar'); salvar.type = 'button';
+      const l = novoEl('div', 'plano-linha');
+      const topo = novoEl('div', 'plano-topo');
+      const tit = novoEl('b', null, p.nome); const ref = novoEl('span', 'suave', 'R$ ' + Number(p.valor).toFixed(2).replace('.', ',') + ' · ' + p.dias + ' dias' + (p.ativo ? '' : ' · desativado'));
+      topo.append(tit, ref);
+      const campo = (rot, el) => { const w = novoEl('label', 'plano-campo'); w.append(novoEl('span', null, rot), el); return w; };
+      const nome = novoEl('input'); nome.type = 'text'; nome.value = p.nome; nome.maxLength = 40;
+      const dias = novoEl('input'); dias.type = 'number'; dias.inputMode = 'numeric'; dias.min = '1'; dias.value = p.dias;
+      const valor = novoEl('input'); valor.type = 'number'; valor.inputMode = 'decimal'; valor.step = '0.01'; valor.min = '0'; valor.value = p.valor;
+      const at = novoEl('label', 'plano-ativo'); const cb = novoEl('input'); cb.type = 'checkbox'; cb.checked = p.ativo; at.append(cb, novoEl('span', null, 'Plano ativo (aparece para os membros)'));
+      const salvar = novoEl('button', 'f-sec-btn', 'Salvar plano'); salvar.type = 'button';
       salvar.addEventListener('click', async () => {
-        const lk = link.value.trim();
-        if (lk && !/^https:\/\//.test(lk)) { msg('pMsg', 'erro', 'O link precisa começar com https://'); return; }
-        const { error } = await sb.from('planos').update({ nome: nome.value.trim(), dias: parseInt(dias.value, 10), valor: Number(valor.value), ativo: cb.checked,
-          krowk_produto: prod.value.trim() || null, link_pagamento: lk || null }).eq('id', p.id);
+        const d = parseInt(dias.value, 10), v = Number(valor.value);
+        if (!nome.value.trim() || !(d > 0) || !(v >= 0)) { msg('pMsg', 'erro', 'Confira o nome, os dias e o valor.'); return; }
+        salvar.disabled = true;
+        const { error } = await sb.from('planos').update({ nome: nome.value.trim(), dias: d, valor: v, ativo: cb.checked }).eq('id', p.id);
+        salvar.disabled = false;
         msg('pMsg', error ? 'erro' : 'ok', error ? 'Erro: ' + error.message : 'Plano salvo ✓');
+        if (!error) carregarPlanos();
       });
-      const urlHook = window.APP.SUPABASE_URL + '/functions/v1/krowk?plano=' + p.id;
-      const hook = novoEl('div', 'suave'); hook.style.cssText = 'flex:1 1 100%;margin-top:6px;font-size:.82rem;word-break:break-all';
-      hook.append('Webhook deste plano na Krowk: ', novoEl('b', null, urlHook), ' ');
-      const cp = novoEl('button', '', 'Copiar'); cp.type = 'button';
-      cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(urlHook); toast('URL copiada ✓'); } catch (e) { toast('Selecione e copie a URL.'); } });
-      hook.appendChild(cp);
-      l.append(nome, dias, novoEl('span', 'suave', 'dias · R$'), valor, at, salvar, prod, link, hook); $('pLista').appendChild(l);
-    });
-    carregarPagamentos();
-  }
-
-  // Pagamentos que chegaram da Krowk
-  async function carregarPagamentos() {
-    const { data, error } = await sb.from('pagamentos')
-      .select('id, venda_id, classe, evento, email, produto, valor, situacao, dias, criado_em, perfis(apelido, numero)')
-      .order('criado_em', { ascending: false }).limit(40);
-    const box = $('pgLista'); box.innerHTML = '';
-    if (error) { box.textContent = 'Erro: ' + error.message; return; }
-    if (!data.length) { box.appendChild(novoEl('p', 'suave', 'Nenhum aviso de pagamento recebido ainda.')); return; }
-    const ROT = { liberado: '✅ liberado', removido: '↩️ dias removidos', sem_membro: '⚠️ e-mail sem conta', sem_plano: '⚠️ produto sem plano',
-                  repetido: '· aviso repetido', registrado: '· só registrado' };
-    data.forEach(g => {
-      const l = novoEl('div', 'pessoa'); l.style.flexWrap = 'wrap';
-      const info = novoEl('div');
-      const quem = (g.classe === 'teste' ? '🧪 TESTE · ' : '') + (g.perfis ? g.perfis.apelido + ' (nº ' + g.perfis.numero + ')' : (g.email || 'sem e-mail'));
-      info.append(novoEl('b', null, (ROT[g.situacao] || g.situacao) + ' · ' + quem),
-        novoEl('div', 'suave', [g.evento, g.produto, g.valor != null ? 'R$ ' + Number(g.valor).toFixed(2) : null, g.dias ? '+' + g.dias + ' dias' : null,
-          new Date(g.criado_em).toLocaleString('pt-BR')].filter(Boolean).join(' · ')));
-      l.appendChild(info);
-      if ((g.classe === 'pago' || g.classe === 'renovacao') && (g.situacao === 'sem_membro' || g.situacao === 'sem_plano')) {
-        const n = novoEl('input'); n.type = 'text'; n.inputMode = 'numeric'; n.placeholder = 'nº do membro'; n.style.maxWidth = '130px';
-        const b = novoEl('button', 'sim', 'Liberar'); b.type = 'button';
-        b.addEventListener('click', async () => {
-          const num = parseInt(n.value.replace(/\D/g, ''), 10); if (!num) { toast('Digite o nº do membro.'); return; }
-          b.disabled = true;
-          const { data: ap, error: e } = await sb.rpc('admin_atribuir_pagamento', { p_id: g.id, p_numero: num });
-          b.disabled = false;
-          toast(e ? 'Erro: ' + e.message : 'Dias liberados para ' + ap + ' ✓'); if (!e) carregarPagamentos();
-        });
-        const bt = novoEl('div', 'botoes'); bt.append(n, b); l.appendChild(bt);
-      }
-      box.appendChild(l);
+      const grade = novoEl('div', 'plano-grade'); grade.append(campo('Nome', nome), campo('Dias de acesso', dias), campo('Valor de referência (R$)', valor));
+      l.append(topo, grade, at, salvar); $('pLista').appendChild(l);
     });
   }
 

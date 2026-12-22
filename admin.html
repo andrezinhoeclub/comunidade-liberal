@@ -9,7 +9,7 @@
 <title>Administração</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
-<link rel="stylesheet" href="admin.css?v=1.5">
+<link rel="stylesheet" href="admin.css?v=1.6">
 </head>
 <body class="adm">
 
@@ -141,14 +141,9 @@
     <div class="oculto" id="abaPlanos">
       <div class="cartao">
         <h1>Planos</h1>
-        <p class="suave">Altere nome, dias e valor. Desmarque "ativo" para esconder um plano. Em cada plano, cole o <b>link de pagamento</b> do produto na Krowk e use a <b>URL do webhook</b> que aparece embaixo (uma por plano).</p>
+        <p class="suave">Os <b>dias de acesso</b> de cada plano são somados ao membro quando o pagamento é aprovado. O <b>preço cobrado no app</b> é o cadastrado no Google Play (Play Console); o valor daqui é só de referência.</p>
         <div id="pLista"></div>
         <div class="msg" id="pMsg"></div>
-      </div>
-      <div class="cartao">
-        <h2 style="margin:0 0 4px">Pagamentos recebidos (Krowk)</h2>
-        <p class="suave" style="margin:0 0 8px">Cada pagamento aprovado soma os dias do plano no membro com o mesmo e-mail. Se a pessoa pagou com outro e-mail, digite o nº dela e toque em Liberar. Reembolso e chargeback tiram os dias sozinhos.</p>
-        <div class="lista-pessoas" id="pgLista"></div>
       </div>
     </div>
 
@@ -234,11 +229,11 @@
   </div>
 </div>
 
-<footer>admin.html v3.9</footer>
+<footer>admin.html v3.10</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="base.js?v=4.9"></script>
-<script src="admin.js?v=2.25"></script>
+<script src="admin.js?v=2.26"></script>
 </body>
 </html>
