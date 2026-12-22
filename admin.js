@@ -476,9 +476,29 @@
           return !e;
         });
 
+        // responsável da casa (membro ou casal, pelo nº do membro)
+        const sR = secao('Responsável da casa');
+        sR.appendChild(novoEl('p', 'f-nota', (l.responsavel_apelido ? 'Hoje: ' + l.responsavel_apelido + ' (nº ' + l.responsavel_numero + '). ' : 'Hoje: ninguém. ') + 'Digite o nº do MEMBRO (casal ou pessoa) que cuida desta casa.'));
+        const linhaR = novoEl('div', 'f-juntar');
+        const nResp = novoEl('input'); nResp.type = 'text'; nResp.inputMode = 'numeric'; nResp.placeholder = 'nº do membro'; nResp.setAttribute('aria-label', 'Número do membro responsável');
+        const bR = novoEl('button', 'f-sec-btn', 'Definir'); bR.type = 'button';
+        bR.addEventListener('click', async () => {
+          const n = parseInt(nResp.value.replace(/\D/g, ''), 10);
+          if (!n) { toast('Digite o nº do membro responsável.'); return; }
+          bR.disabled = true;
+          const { data: nome, error: e } = await sb.rpc('admin_responsavel_lugar', { p_lugar: l.id, p_numero: n });
+          bR.disabled = false;
+          toast(e ? 'Erro: ' + e.message : (nome || 'Membro') + ' agora é o responsável ✓'); if (!e) { fechar(); carregarLugares(); }
+        });
+        linhaR.append(nResp, bR); sR.appendChild(linhaR);
+        if (l.responsavel_apelido) item(sR, 'Tirar responsável', 'A casa fica sem responsável', async () => {
+          const { error: e } = await sb.rpc('admin_responsavel_lugar', { p_lugar: l.id, p_numero: null });
+          toast(e ? 'Erro: ' + e.message : 'Responsável removido ✓'); return !e;
+        });
+
         // lugar repetido: juntar com o certo
-        const sJ = secao('Lugar repetido?');
-        sJ.appendChild(novoEl('p', 'f-nota', 'Digite o nº do lugar certo. Eventos e avaliações de "' + l.nome + '" passam para ele e este lugar é apagado.'));
+        const sJ = secao('Lugar repetido? Juntar com outro lugar');
+        sJ.appendChild(novoEl('p', 'f-nota', 'Digite o nº do LUGAR certo (não é o nº de membro). Eventos e avaliações de "' + l.nome + '" passam para ele e este lugar é apagado.'));
         const linhaJ = novoEl('div', 'f-juntar');
         const dest = novoEl('input'); dest.type = 'text'; dest.inputMode = 'numeric'; dest.placeholder = 'nº do lugar certo'; dest.setAttribute('aria-label', 'Número do lugar certo');
         const bj = novoEl('button', 'f-sec-btn', 'Juntar'); bj.type = 'button';
