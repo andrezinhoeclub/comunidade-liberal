@@ -7,10 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Administração</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
+<link rel="stylesheet" href="admin.css?v=1.0">
 </head>
-<body>
+<body class="adm">
 
 
 <main>
@@ -19,7 +20,7 @@
 
   <div class="oculto" id="painel">
     <div class="titulo-secao">Painel da administração</div>
-    <div class="abas" style="grid-template-columns:repeat(3,1fr)" id="abasAdmin">
+    <div class="abas" id="abasAdmin">
       <button type="button" class="sel" data-aba="verif">Verificar</button>
       <button type="button" data-aba="eventos">Eventos</button>
       <button type="button" data-aba="membros">Membros</button>
@@ -217,7 +218,7 @@
   </div>
 </template>
 
-<footer>admin.html v2.19</footer>
+<footer>admin.html v3.0</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>

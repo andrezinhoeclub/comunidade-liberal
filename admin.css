@@ -1,0 +1,73 @@
+/* admin.css v1.0 — painel da administração: listas simples, abas deslizantes, boa no celular */
+body.adm{padding:0 0 96px;font-family:"DM Sans",Inter,-apple-system,Helvetica,Arial,sans-serif}
+body.adm main{max-width:880px;margin:0 auto;padding:0 16px}
+body.adm h1,body.adm h2{font-family:"Bitter",Georgia,serif;letter-spacing:0}
+body.adm h1{font-size:1.2rem;font-weight:700;margin:0 0 6px}
+body.adm h2{font-size:1.05rem;font-weight:700}
+body.adm .suave{font-size:.88rem;line-height:1.5;max-width:62ch;margin:0 0 12px}
+
+/* título da tela */
+body.adm #painel>.titulo-secao{background:none;border:0;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;color:var(--texto);font:800 1.7rem/1.1 "Bitter",Georgia,serif;padding:20px 0 14px}
+body.adm #abaEventos>.titulo-secao{background:none;border:0;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;color:var(--texto);font:700 1.05rem "Bitter",Georgia,serif;padding:18px 0 4px}
+
+/* abas: uma linha que desliza para o lado */
+body.adm #abasAdmin{display:flex!important;grid-template-columns:none!important;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px 6px;padding:2px 16px 10px;background:none;border:0;border-radius:0;scroll-snap-type:x proximity}
+body.adm #abasAdmin::-webkit-scrollbar{display:none}
+body.adm #abasAdmin button{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);border-radius:999px;background:none;color:var(--suave);padding:9px 15px;min-height:40px;font:600 .92rem "DM Sans",Inter,sans-serif;white-space:nowrap;cursor:pointer}
+body.adm #abasAdmin button.sel{background:var(--marca);border-color:var(--marca);color:var(--marca-txt)}
+body.adm #abasAdmin button:focus-visible,body.adm .chip:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+body.adm #abasAdmin .bolinha{position:static!important;display:inline-block!important;margin:0;min-width:10px;height:10px;padding:0;border-radius:50%;font-size:0}
+body.adm #abasAdmin .bolinha:empty{display:none!important}
+
+/* seções: sem caixas empilhadas, só um fio entre elas */
+body.adm .cartao{background:none;border:0;border-top:1px solid var(--linha);border-radius:0;box-shadow:none;padding:18px 0;margin:0}
+body.adm #painel>div:not(#abaVerif)>.cartao:first-child,body.adm #abaVerif>.cartao:first-child{border-top:0;padding-top:6px}
+body.adm #carregando,body.adm #negado{border:0}
+
+/* filtros */
+body.adm .chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+body.adm .chips::-webkit-scrollbar{display:none}
+body.adm .chip{flex:0 0 auto;white-space:nowrap;padding:8px 14px;min-height:38px;display:inline-flex;align-items:center;border-radius:999px;font-size:.88rem}
+
+/* campos */
+body.adm input[type=text],body.adm input[type=search],body.adm input[type=number],body.adm input[type=email],body.adm input[type=date],body.adm select,body.adm textarea{background:var(--cartao2);border:1px solid var(--linha);border-radius:8px;padding:12px;font-size:16px;min-height:46px}
+body.adm label{display:block;font-size:.85rem;color:var(--suave);font-weight:500}
+body.adm label input{margin-top:4px;color:var(--texto)}
+
+/* botões */
+body.adm .btn{border-radius:8px;min-height:46px;padding:12px 16px;font-weight:700}
+body.adm .linha-acoes{margin-top:14px}
+body.adm .linha-acoes .btn{flex:1 1 160px}
+body.adm .btn.secundario{background:none;border:1px solid var(--marca);color:var(--marca)}
+body.adm .btn:focus-visible,body.adm .pessoa button:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+
+/* listas de gente, eventos, lugares: linhas com fio */
+body.adm .lista-pessoas{gap:0}
+body.adm .pessoa{background:none;border:0;border-bottom:1px solid var(--linha);border-radius:0;padding:14px 0;gap:10px 12px}
+body.adm .pessoa:last-child{border-bottom:0}
+body.adm .pessoa a{font-size:1rem}
+body.adm .pessoa .botoes{width:100%}
+body.adm .pessoa button{flex:1 1 auto;min-height:40px;border-radius:8px;padding:8px 12px;font-size:.88rem}
+body.adm .pessoa select{min-height:40px;border-radius:8px}
+@media (min-width:640px){body.adm .pessoa .botoes{width:auto}body.adm .pessoa button{flex:0 0 auto}}
+
+/* verificação: cada pedido é um bloco */
+body.adm #lista .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:0 0 14px}
+body.adm .grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+body.adm .grade a img{height:170px}
+body.adm .dados{grid-template-columns:auto 1fr;gap:6px 14px}
+body.adm .acoes{gap:10px}
+body.adm .selo{font-size:.76rem}
+body.adm .msg{border-radius:8px}
+body.adm footer{margin:28px 0 0;padding:0 16px}
+
+@media (max-width:420px){
+  body.adm main{padding:0 14px}
+  body.adm #painel>.titulo-secao{font-size:1.5rem}
+  body.adm #abasAdmin{margin:0 -14px 6px;padding:2px 14px 10px}
+  body.adm .chips{margin:0 -14px;padding:2px 14px}
+}
+@media (prefers-reduced-motion:reduce){body.adm *{scroll-behavior:auto!important;transition:none!important}}
+@media (min-width:640px){
+  body.adm #abasAdmin,body.adm .chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+}
