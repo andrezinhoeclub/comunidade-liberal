@@ -434,36 +434,86 @@
     if (error) { box.textContent = 'Erro: ' + error.message; return; }
     if (!data.length) { box.appendChild(novoEl('p', 'suave', 'Nenhum lugar encontrado.')); return; }
     data.forEach(l => {
-      const linha = novoEl('div', 'pessoa'); linha.style.flexWrap = 'wrap';
-      const info = novoEl('div'); info.style.flex = '1';
-      const a = novoEl('a', null, (PARC.has(l.id) ? '🤝 ' : '') + l.nome + ' · nº ' + l.id); a.href = 'lugar.html?id=' + l.id;
-      info.append(a, novoEl('div', 'suave', [l.cidade, l.uf].filter(Boolean).join(' - ') + ' · ' + l.eventos + ' evento(s) · ' +
-        (l.avaliacoes ? l.avaliacoes + ' avaliação(ões), nota ' + l.media : 'sem avaliações') +
-        (l.responsavel_apelido ? ' · 🔑 ' + l.responsavel_apelido + ' (nº ' + l.responsavel_numero + ')' : '')));
-      const bt = novoEl('div', 'botoes');
-      const abrir = novoEl('a', 'sim', 'Abrir / editar'); abrir.href = 'lugar.html?id=' + l.id; abrir.style.cssText = 'text-decoration:none;padding:6px 12px;border-radius:8px';
-      const dest = novoEl('input'); dest.type = 'text'; dest.inputMode = 'numeric'; dest.placeholder = 'juntar com nº…'; dest.style.maxWidth = '130px';
-      const j = novoEl('button', '', 'Juntar'); j.type = 'button';
-      j.addEventListener('click', async () => {
-        const d = parseInt(dest.value.replace(/\D/g, ''), 10);
-        if (!d) { toast('Digite o nº do lugar certo (aparece ao lado do nome).'); return; }
-        if (!linha.dataset.ok) { linha.dataset.ok = '1'; toast('Toque em Juntar de novo: "' + l.nome + '" será apagado e tudo passa para o lugar nº ' + d + '.'); setTimeout(() => delete linha.dataset.ok, 5000); return; }
-        const { error: e } = await sb.rpc('admin_juntar_lugares', { p_origem: l.id, p_destino: d });
-        toast(e ? 'Erro: ' + e.message : 'Lugares juntados ✓'); if (!e) carregarLugares();
-      });
-      // Casa parceira: só ela tem brinde no check-in e painel da casa
-      const par = novoEl('button', PARC.has(l.id) ? 'sim' : '', PARC.has(l.id) ? '🤝 Parceira ✓' : '🤝 Tornar parceira'); par.type = 'button';
-      par.addEventListener('click', async () => {
-        const sim = !PARC.has(l.id);
-        if (!sim && linha.dataset.par !== '1') { linha.dataset.par = '1'; toast('Toque de novo para tirar "' + l.nome + '" das parceiras (o brinde para de valer).'); setTimeout(() => delete linha.dataset.par, 5000); return; }
-        const { error: e } = await sb.rpc('admin_parceira', { p_lugar: l.id, p_sim: sim });
-        toast(e ? 'Erro: ' + e.message : sim ? l.nome + ' agora é parceira ✓ Configure o brinde no painel da casa.' : l.nome + ' não é mais parceira.');
-        if (!e) carregarLugares();
-      });
-      bt.append(abrir, par);
-      if (PARC.has(l.id)) { const pn = novoEl('a', 'sim', '🏠 Painel da casa'); pn.href = 'casa.html?id=' + l.id; pn.style.cssText = 'text-decoration:none;padding:6px 12px;border-radius:8px'; bt.append(pn); }
-      bt.append(dest, j);
-      linha.append(info, bt); box.appendChild(linha);
+      const parceira = PARC.has(l.id);
+      const linha = novoEl('div', 'mrow ' + (parceira ? 'st-parceira' : 'st-neutro')); linha.tabIndex = 0; linha.setAttribute('role', 'button');
+      linha.setAttribute('aria-label', 'Abrir ficha de ' + l.nome);
+      const esq = novoEl('div', 'mrow-esq');
+      const nome = novoEl('div', 'mrow-nome'); nome.append(novoEl('b', null, l.nome), novoEl('span', 'mrow-num', 'nº ' + l.id));
+      esq.append(nome, novoEl('div', 'mrow-sub', [[l.cidade, l.uf].filter(Boolean).join('/'), l.eventos + ' evento(s)',
+        l.avaliacoes ? 'nota ' + l.media + ' (' + l.avaliacoes + ')' : 'sem avaliações'].filter(Boolean).join(' · ')));
+      const dir = novoEl('div', 'mrow-dir');
+      if (parceira) dir.appendChild(novoEl('div', 'mrow-acesso isento', 'Parceira'));
+      if (l.responsavel_apelido) dir.appendChild(novoEl('div', 'mrow-acesso', 'Resp.: ' + l.responsavel_apelido));
+      linha.append(esq, dir, novoEl('span', 'mrow-seta', '›'));
+      const abre = () => abrirFicha();
+      linha.addEventListener('click', abre);
+      linha.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
+      box.appendChild(linha);
+
+      function abrirFicha() {
+        const fechar = fichaAbrir(l.nome, 'nº ' + l.id + ' · ' + [l.cidade, l.uf].filter(Boolean).join('/') + (parceira ? ' · parceira' : ''));
+        const corpo = $('fCorpo'); corpo.innerHTML = '';
+        const dados = novoEl('dl', 'f-dados');
+        [['Eventos', String(l.eventos)], ['Avaliações', l.avaliacoes ? l.avaliacoes + ', nota ' + l.media : 'nenhuma'], ['Responsável', l.responsavel_apelido ? l.responsavel_apelido + ' (nº ' + l.responsavel_numero + ')' : 'ninguém definido']]
+          .forEach(([k, v]) => dados.append(novoEl('dt', null, k), novoEl('dd', null, v)));
+        corpo.appendChild(dados);
+        let aviso = '';
+        const confirmar = (t) => { if (aviso === t) return true; aviso = t; toast(t); setTimeout(() => { aviso = ''; }, 5000); return false; };
+        const secao = (t) => { const sec = novoEl('div', 'f-sec'); sec.appendChild(novoEl('h3', null, t)); corpo.appendChild(sec); return sec; };
+        const link = (sec, t, d, href) => { const x = novoEl('a', 'f-item'); x.href = href; x.append(novoEl('span', 'f-t', t), novoEl('span', 'f-d', d)); sec.appendChild(x); };
+        const item = (sec, t, d, acao) => {
+          const b = novoEl('button', 'f-item'); b.type = 'button'; b.append(novoEl('span', 'f-t', t), novoEl('span', 'f-d', d));
+          b.addEventListener('click', async () => { b.disabled = true; const r = await acao(); if (r === false) { b.disabled = false; return; } fechar(); carregarLugares(); });
+          sec.appendChild(b);
+        };
+        const sCasa = secao('Casa');
+        link(sCasa, 'Abrir / editar', 'Nome, endereço, foto, site e funcionamento', 'lugar.html?id=' + l.id);
+        if (parceira) link(sCasa, 'Painel da casa', 'Brinde do check-in e dados da casa', 'casa.html?id=' + l.id);
+        item(sCasa, parceira ? 'Tirar das parceiras' : 'Tornar parceira', parceira ? 'O brinde do check-in deixa de valer' : 'Libera brinde no check-in e painel da casa', async () => {
+          if (parceira && !confirmar('Toque de novo para tirar "' + l.nome + '" das parceiras (o brinde para de valer).')) return false;
+          const { error: e } = await sb.rpc('admin_parceira', { p_lugar: l.id, p_sim: !parceira });
+          toast(e ? 'Erro: ' + e.message : !parceira ? l.nome + ' agora é parceira ✓ Configure o brinde no painel da casa.' : l.nome + ' não é mais parceira.');
+          return !e;
+        });
+
+        // lugar repetido: juntar com o certo
+        const sJ = secao('Lugar repetido?');
+        sJ.appendChild(novoEl('p', 'f-nota', 'Digite o nº do lugar certo. Eventos e avaliações de "' + l.nome + '" passam para ele e este lugar é apagado.'));
+        const linhaJ = novoEl('div', 'f-juntar');
+        const dest = novoEl('input'); dest.type = 'text'; dest.inputMode = 'numeric'; dest.placeholder = 'nº do lugar certo'; dest.setAttribute('aria-label', 'Número do lugar certo');
+        const bj = novoEl('button', 'f-sec-btn', 'Juntar'); bj.type = 'button';
+        bj.addEventListener('click', async () => {
+          const d = parseInt(dest.value.replace(/\D/g, ''), 10);
+          if (!d) { toast('Digite o nº do lugar certo (aparece ao lado do nome).'); return; }
+          if (!confirmar('Toque em Juntar de novo: "' + l.nome + '" será apagado e tudo passa para o lugar nº ' + d + '.')) return;
+          const { error: e } = await sb.rpc('admin_juntar_lugares', { p_origem: l.id, p_destino: d });
+          toast(e ? 'Erro: ' + e.message : 'Lugares juntados ✓'); if (!e) { fechar(); carregarLugares(); }
+        });
+        linhaJ.append(dest, bj); sJ.appendChild(linhaJ);
+
+        // excluir lugar
+        const perigo = novoEl('div', 'f-sec f-perigo');
+        perigo.append(novoEl('h3', null, 'Excluir lugar'),
+          novoEl('p', null, 'Apaga "' + l.nome + '" do mapa e do check-in. Só dá para excluir um lugar sem eventos. Se ele tiver eventos, use "Juntar" acima.'));
+        const bEx = novoEl('button', 'f-excluir', 'Excluir lugar'); bEx.type = 'button';
+        const conf = novoEl('div', 'f-conf oculto');
+        conf.appendChild(novoEl('p', null, 'Excluir "' + l.nome + '" (nº ' + l.id + ') de vez? Não dá para desfazer.'));
+        const bNao = novoEl('button', 'f-cancelar', 'Cancelar'); bNao.type = 'button';
+        const bSim = novoEl('button', 'f-excluir', 'Sim, excluir'); bSim.type = 'button';
+        bEx.addEventListener('click', () => { conf.classList.remove('oculto'); bEx.classList.add('oculto'); bNao.focus(); });
+        bNao.addEventListener('click', () => { conf.classList.add('oculto'); bEx.classList.remove('oculto'); bEx.focus(); });
+        bSim.addEventListener('click', async () => {
+          bSim.disabled = true; bNao.disabled = true;
+          const { error: e } = await sb.rpc('admin_excluir_lugar', { p_id: l.id });
+          if (e) {
+            const m = /foreign key|violates/i.test(e.message) ? 'Esse lugar tem check-ins, avaliações ou outros registros ligados. Use "Juntar" com o lugar certo.' : e.message;
+            toast('Não excluiu: ' + m); bSim.disabled = false; bNao.disabled = false; return;
+          }
+          toast('Lugar excluído ✓'); fechar(); carregarLugares();
+        });
+        const par = novoEl('div', 'f-par'); par.append(bNao, bSim); conf.appendChild(par);
+        perigo.append(bEx, conf); corpo.appendChild(perigo);
+      }
     });
   }
   $('lBusca').addEventListener('input', () => { clearTimeout(timerL); timerL = setTimeout(carregarLugares, 400); });

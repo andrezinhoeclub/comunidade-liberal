@@ -153,3 +153,12 @@ body.adm .mrow-verificar:hover{background:var(--marca);color:var(--marca-txt)}
 body.adm .mrow-verificar:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
 body.adm .f-destaque{border:1px solid var(--marca);border-radius:8px;padding:8px 12px;background:rgba(214,178,110,.1)}
 body.adm #lista .cartao.destaque-verif{border-color:var(--marca);box-shadow:0 0 0 2px var(--marca)}
+
+/* lugares */
+body.adm .mrow.st-parceira::before{background:var(--marca)}
+body.adm .mrow.st-neutro::before{background:var(--linha)}
+body.adm #lLista{margin:8px -16px 0;border-top:1px solid var(--linha)}
+@media (min-width:640px){body.adm #lLista{margin-left:0;margin-right:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden}}
+body.adm .f-nota{font-size:.86rem;color:var(--suave);margin:0 0 10px;line-height:1.5}
+body.adm .f-juntar{display:grid;grid-template-columns:1fr auto;gap:8px}
+body.adm .f-sec-btn{min-height:46px;padding:0 20px;border-radius:8px;background:none;border:1px solid var(--marca);color:var(--marca);font:700 .95rem "DM Sans",sans-serif;cursor:pointer}

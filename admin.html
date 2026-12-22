@@ -9,7 +9,7 @@
 <title>Administração</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=3.6">
-<link rel="stylesheet" href="admin.css?v=1.4">
+<link rel="stylesheet" href="admin.css?v=1.5">
 </head>
 <body class="adm">
 
@@ -66,7 +66,7 @@
     <div class="oculto" id="abaLugares">
       <div class="cartao">
         <h1>Lugares (casas) de todo o Brasil</h1>
-        <p class="suave">Os lugares são criados quando alguém cria um evento num local novo. Aqui você encontra todos, abre a página para <b>editar</b> (nome, endereço, foto, site, funcionamento) e define o <b>responsável</b> da casa. Se houver lugar repetido, junte com o certo: eventos e avaliações passam para ele.</p>
+        <p class="suave">Toque num lugar para editar, tornar parceira, juntar com outro repetido ou excluir.</p>
         <div style="display:grid;grid-template-columns:1fr 90px;gap:8px">
           <input type="search" id="lBusca" placeholder="Nome, cidade ou nº do lugar…" maxlength="60">
           <select id="lUf" aria-label="Estado"><option value="">Brasil</option></select>
@@ -234,11 +234,11 @@
   </div>
 </div>
 
-<footer>admin.html v3.6</footer>
+<footer>admin.html v3.7</footer>
 
 <script src="config.js?v=1.1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="base.js?v=4.9"></script>
-<script src="admin.js?v=2.22"></script>
+<script src="admin.js?v=2.23"></script>
 </body>
 </html>
