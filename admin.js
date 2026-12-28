@@ -166,6 +166,29 @@
         const dados = novoEl('dl', 'f-dados');
         [['Perfil', tipoTxt], ['Cidade', m.cidade + '/' + m.uf], ['Acesso', longo], ['Cadastro', m.criado_em ? dt(m.criado_em) : '—']].forEach(([k, v]) => { dados.append(novoEl('dt', null, k), novoEl('dd', null, v)); });
         corpo.appendChild(dados);
+        // Aprovado/recusado mas o e-mail de aviso não saiu (ex.: senha do e-mail vencida): permite reenviar
+        if (m.status !== 'pendente') {
+          const sE = secao('E-mail de aprovação'); sE.classList.add('oculto');
+          sb.from('verificacoes').select('id, status').eq('perfil', m.id).in('status', ['aprovada', 'recusada']).is('avisado_em', null).order('id', { ascending: false }).limit(1)
+            .then(({ data: pend }) => {
+              if (!pend || !pend.length) return;
+              const vp = pend[0];
+              sE.classList.remove('oculto');
+              sE.appendChild(novoEl('p', 'f-nota', 'O e-mail de ' + (vp.status === 'aprovada' ? 'aprovação' : 'recusa') + ' ainda não foi enviado para ' + m.apelido + '.'));
+              const bE = novoEl('button', 'f-item f-destaque'); bE.type = 'button';
+              bE.append(novoEl('span', 'f-t', 'Reenviar e-mail agora'), novoEl('span', 'f-d', 'Envia o aviso de ' + (vp.status === 'aprovada' ? 'aprovação' : 'recusa') + ' para o e-mail do membro'));
+              bE.addEventListener('click', async () => {
+                bE.disabled = true;
+                try {
+                  const { data, error } = await sb.functions.invoke('avisar', { body: { verificacao: vp.id } });
+                  const erro = error ? ((await (error.context && error.context.json ? error.context.json().catch(() => null) : null)) || {}).erro || error.message : (data && data.erro);
+                  if (erro) { toast('E-mail não enviado: ' + erro); bE.disabled = false; return; }
+                  toast('E-mail enviado ✉️'); sE.classList.add('oculto');
+                } catch (e) { toast('E-mail não enviado.'); bE.disabled = false; }
+              });
+              sE.appendChild(bE);
+            });
+        }
         const rpc = async (isento, dias) => { const { error: e } = await sb.rpc('admin_definir_acesso', { p_id: m.id, p_isento: isento, p_somar_dias: dias }); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
         const status = async (st) => { const { error: e } = await sb.from('perfis').update({ status: st }).eq('id', m.id); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
         const admin = async (sim) => { const { error: e } = await sb.rpc('admin_definir_admin', { p_id: m.id, p_admin: sim }); toast(e ? 'Erro: ' + e.message : (sim ? m.apelido + ' agora é admin ✓' : 'Admin removido ✓')); return !e; };
