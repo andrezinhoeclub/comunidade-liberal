@@ -166,6 +166,25 @@
         const dados = novoEl('dl', 'f-dados');
         [['Perfil', tipoTxt], ['Cidade', m.cidade + '/' + m.uf], ['Acesso', longo], ['Cadastro', m.criado_em ? dt(m.criado_em) : '—']].forEach(([k, v]) => { dados.append(novoEl('dt', null, k), novoEl('dd', null, v)); });
         corpo.appendChild(dados);
+        const rpc = async (isento, dias) => { const { error: e } = await sb.rpc('admin_definir_acesso', { p_id: m.id, p_isento: isento, p_somar_dias: dias }); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
+        const status = async (st) => { const { error: e } = await sb.from('perfis').update({ status: st }).eq('id', m.id); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
+        const admin = async (sim) => { const { error: e } = await sb.rpc('admin_definir_admin', { p_id: m.id, p_admin: sim }); toast(e ? 'Erro: ' + e.message : (sim ? m.apelido + ' agora é admin ✓' : 'Admin removido ✓')); return !e; };
+        let ultimoAviso = '';
+        const confirmar = (texto) => { if (ultimoAviso === texto) return true; ultimoAviso = texto; toast(texto); setTimeout(() => { ultimoAviso = ''; }, 5000); return false; };
+        const secao = (titulo) => { const sec = novoEl('div', 'f-sec'); sec.appendChild(novoEl('h3', null, titulo)); corpo.appendChild(sec); return sec; };
+        const item = (sec, titulo, dica, acao, cls) => {
+          const b = novoEl('button', 'f-item' + (cls ? ' ' + cls : '')); b.type = 'button';
+          b.append(novoEl('span', 'f-t', titulo)); if (dica) b.append(novoEl('span', 'f-d', dica));
+          b.addEventListener('click', async () => { b.disabled = true; const r = await acao(); if (r === false) { b.disabled = false; return; } fecharFicha(); carregarMembros(); });
+          sec.appendChild(b); return b;
+        };
+        if (m.status === 'pendente') {
+          const sV = secao('Verificação');
+          const bV = novoEl('button', 'f-item f-destaque'); bV.type = 'button';
+          bV.append(novoEl('span', 'f-t', 'Verificar agora'), novoEl('span', 'f-d', 'Abre o documento e a selfie para aprovar ou recusar'));
+          bV.addEventListener('click', () => { fecharFicha(); irParaVerificacao(m.id); });
+          sV.appendChild(bV);
+        }
         // Aprovado/recusado mas o e-mail de aviso não saiu (ex.: senha do e-mail vencida): permite reenviar
         if (m.status !== 'pendente') {
           const sE = secao('E-mail de aprovação'); sE.classList.add('oculto');
@@ -188,25 +207,6 @@
               });
               sE.appendChild(bE);
             });
-        }
-        const rpc = async (isento, dias) => { const { error: e } = await sb.rpc('admin_definir_acesso', { p_id: m.id, p_isento: isento, p_somar_dias: dias }); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
-        const status = async (st) => { const { error: e } = await sb.from('perfis').update({ status: st }).eq('id', m.id); toast(e ? 'Erro: ' + e.message : 'Feito ✓'); return !e; };
-        const admin = async (sim) => { const { error: e } = await sb.rpc('admin_definir_admin', { p_id: m.id, p_admin: sim }); toast(e ? 'Erro: ' + e.message : (sim ? m.apelido + ' agora é admin ✓' : 'Admin removido ✓')); return !e; };
-        let ultimoAviso = '';
-        const confirmar = (texto) => { if (ultimoAviso === texto) return true; ultimoAviso = texto; toast(texto); setTimeout(() => { ultimoAviso = ''; }, 5000); return false; };
-        const secao = (titulo) => { const sec = novoEl('div', 'f-sec'); sec.appendChild(novoEl('h3', null, titulo)); corpo.appendChild(sec); return sec; };
-        const item = (sec, titulo, dica, acao, cls) => {
-          const b = novoEl('button', 'f-item' + (cls ? ' ' + cls : '')); b.type = 'button';
-          b.append(novoEl('span', 'f-t', titulo)); if (dica) b.append(novoEl('span', 'f-d', dica));
-          b.addEventListener('click', async () => { b.disabled = true; const r = await acao(); if (r === false) { b.disabled = false; return; } fecharFicha(); carregarMembros(); });
-          sec.appendChild(b); return b;
-        };
-        if (m.status === 'pendente') {
-          const sV = secao('Verificação');
-          const bV = novoEl('button', 'f-item f-destaque'); bV.type = 'button';
-          bV.append(novoEl('span', 'f-t', 'Verificar agora'), novoEl('span', 'f-d', 'Abre o documento e a selfie para aprovar ou recusar'));
-          bV.addEventListener('click', () => { fecharFicha(); irParaVerificacao(m.id); });
-          sV.appendChild(bV);
         }
         // influenciador: isento de mensalidade e recebe comissão sobre quem ele convidou
         if (!ehAdm) {
